@@ -310,6 +310,9 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 .icon-btn:hover { color: var(--ink); background: var(--paper-2); border-color: var(--rule); }
 .icon-btn.is-danger:hover { color: var(--danger); }
+.launch-btn { color: var(--accent); }
+.launch-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--paper-2); }
+.launch-btn:disabled { opacity: .45; cursor: default; }
 
 .row-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px;

@@ -8,6 +8,7 @@
   var KEY = 'profile-routing-board.v1';
   var API = '/api/state';
   var STORY_API = '/api/stories';
+  var LAUNCH_API = '/api/launch-group';
   var SUGGEST_MIN_STAGE = 1;
   var SUGGEST_MAX_STAGE = 7;
   var MAX_SUGGESTIONS = 8;
@@ -93,6 +94,7 @@
     check: svg('<path d="M4 12l5 5L20 6"/>'),
     note: svg('<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
     layer: svg('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+    launch: svg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h4"/>'),
     warn: svg('<path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5M12 17h.01"/>')
   };
 
@@ -300,7 +302,8 @@
         id: pid,
         name: String(p.name == null ? '' : p.name).slice(0, 80),
         email: String(p.email == null ? '' : p.email).slice(0, 160),
-        note: String(p.note == null ? '' : p.note).slice(0, 300)
+        note: String(p.note == null ? '' : p.note).slice(0, 300),
+        chromeProfile: String(p.chromeProfile == null ? '' : p.chromeProfile).slice(0, 40)
       });
     }
 
@@ -837,6 +840,12 @@
         '<circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none"></circle>' +
       '</svg></button>';
 
+    var launchBtn = (storageMode === 'file' && rowIndex(row) <= 5)
+      ? '<button class="icon-btn launch-btn" data-action="launch-group" data-row="' + rid +
+        '" title="Launch the first 6 Chrome profiles in this group" aria-label="Launch group profiles">' +
+        I.launch + '</button>'
+      : '';
+
     var slotsHTML = '';
     if (!row.collapsed) {
       slotsHTML =
@@ -882,6 +891,7 @@
             '<button data-action="part-delta" data-delta="1" aria-label="More parts"' + (row.partCount >= MAX_PART ? ' disabled' : '') + '>' + I.plus + '</button>' +
           '</div>' +
           '<div class="row-actions">' +
+            launchBtn +
             '<button class="icon-btn" data-action="toggle-collapse" title="' + (row.collapsed ? 'Expand' : 'Collapse') + '">' + I.chevron + '</button>' +
             '<button class="icon-btn is-danger" data-action="remove-row" title="Delete group">' + I.trash + '</button>' +
           '</div>' +
@@ -1118,6 +1128,23 @@
     toast(ok ? 'Gmail address copied' : 'Copy blocked by the browser', ok ? 'ok' : 'warn');
   }
 
+  async function launchGroup(row, rowId) {
+    if (!row || !rowId) return;
+    try {
+      var res = await fetch(LAUNCH_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: rowId })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'launch failed');
+      log('row', 'Launched ' + data.count + ' Chrome profiles in ' + rowName(row) + '.');
+      toast('Launched ' + data.count + ' profiles', 'ok');
+    } catch (e) {
+      toast('Launch failed: ' + (e.message || 'local server needed'), 'error');
+    }
+  }
+
   async function onClick(ev) {
     var pick = ev.target.closest && ev.target.closest('[data-suggest-index]');
     if (pick) {
@@ -1150,6 +1177,13 @@
         renderBoard();
         toast(animOn ? 'Animations on' : 'Animations off', 'ok');
         break;
+
+      case 'launch-group': {
+        el.disabled = true;
+        await launchGroup(c.row, c.rowId);
+        setTimeout(function () { el.disabled = false; }, 1200);
+        break;
+      }
 
       case 'reroll-anim': {
         if (!c.row) break;

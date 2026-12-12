@@ -10,6 +10,7 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -25,6 +26,9 @@ STORY_ROOT = Path(r"G:\CONTENTS\4. The Void Theory (^.^)")
 OVERRIDES_FILE = ROOT / "story-overrides.json"
 OVERRIDES_TMP = ROOT / "story-overrides.json.tmp"
 MAX_BODY = 5 * 1024 * 1024
+CHROME_EXE = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+LAUNCH_LIMIT = 6
+CHROME_PROFILE_RE = re.compile(r"^(?:Default|Profile \d+)$", re.I)
 OVERRIDE_LOCK = threading.Lock()
 
 STAGE_NAMES = [
@@ -204,6 +208,50 @@ def story_list():
     return stories
 
 
+def load_board_state():
+    data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("rows"), list):
+        raise ValueError("state has no rows")
+    return data
+
+
+def group_launch_plan(data, group_id, limit=LAUNCH_LIMIT):
+    profiles = {str(p.get("id")): p for p in data.get("profiles", []) if isinstance(p, dict)}
+    row = next((r for r in data.get("rows", []) if isinstance(r, dict) and str(r.get("id")) == str(group_id)), None)
+    if not row:
+        raise ValueError("group not found")
+
+    targets = []
+    skipped = []
+    for slot in (row.get("slots") or [])[:limit]:
+        if not isinstance(slot, dict):
+            continue
+        pid = str(slot.get("profileId") or "")
+        profile = profiles.get(pid)
+        chrome = str((profile or {}).get("chromeProfile") or "").strip()
+        if not profile:
+            skipped.append(pid or "empty")
+        elif not chrome:
+            skipped.append(profile.get("name") or pid)
+        elif not CHROME_PROFILE_RE.match(chrome):
+            skipped.append(chrome)
+        else:
+            targets.append(chrome)
+    return targets, skipped
+
+
+def launch_chrome_profiles(targets):
+    if not CHROME_EXE.exists():
+        raise FileNotFoundError("chrome.exe not found")
+    for chrome in targets:
+        subprocess.Popen(
+            [str(CHROME_EXE), "--profile-directory=" + chrome],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -254,6 +302,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/api/story-stage":
             return self._post_story_stage()
+        if path == "/api/launch-group":
+            return self._post_launch_group()
         if path != "/api/state":
             return self._send(404, {"error": "not found"})
 
@@ -326,6 +376,44 @@ class Handler(SimpleHTTPRequestHandler):
             return self._send(500, {"error": "write failed: %s" % exc})
 
         return self._send(200, {"ok": True, "id": sid, "stage": stage})
+
+    def _post_launch_group(self):
+        client = self.client_address[0] if self.client_address else ""
+        if client not in ("127.0.0.1", "::1"):
+            return self._send(403, {"error": "launch is local-only"})
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self._send(400, {"error": "bad content length"})
+        if length <= 0 or length > MAX_BODY:
+            return self._send(413, {"error": "body too large"})
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception as exc:
+            return self._send(400, {"error": "invalid JSON: %s" % exc})
+        if not isinstance(data, dict):
+            return self._send(400, {"error": "body must be an object"})
+
+        group_id = str(data.get("id", "")).strip()
+        if not group_id:
+            return self._send(400, {"error": "missing group id"})
+
+        try:
+            state = load_board_state()
+            targets, skipped = group_launch_plan(state, group_id)
+            if targets:
+                launch_chrome_profiles(targets)
+        except Exception as exc:
+            return self._send(500, {"error": "launch failed: %s" % exc})
+
+        return self._send(200, {
+            "ok": True,
+            "id": group_id,
+            "launched": targets,
+            "skipped": skipped,
+            "count": len(targets),
+        })
 
 
 def free_port(start=8765, stop=8776):

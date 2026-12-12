@@ -133,7 +133,8 @@ normalizes `profiles`, `rows`, `logs`, and `history`.
 
 ### Board shape
 
-- `profiles[]`: `{ id, name, email, note }`
+- `profiles[]`: `{ id, name, email, note, chromeProfile }` — `chromeProfile` is the
+  Chrome directory such as `Default` or `Profile 16`.
 - `rows[]`: `{ id, label, title, partCount, category, notes, accent, collapsed, completed, anim, slots[] }`
 - `slots[]`: `{ id, profileId, part, status }`
 - `status`: `idle` | `working` | `done`
@@ -164,6 +165,9 @@ pages read the same data. The browser copy is a fallback, not the primary store.
 - **Save now / Export / Import** operate on the full state.
 - **Undo** uses serialized state snapshots; `Ctrl/Cmd+Z` also works outside inputs.
 - **Search / Filter** filter visible groups.
+- **Launch group** appears only on the first five groups. It opens the first six
+  assigned Chrome profiles in one click; the seventh stays manual. It does not
+  pass a URL, so Chrome uses each profile’s own startup behaviour.
 - **Theme** toggles `html.dark` and stores `profile-board-theme`.
 
 ### Video title suggestions
@@ -429,6 +433,7 @@ project folder. It is intentionally small and dependency-free.
 | `POST` | `/api/state` | Validate and atomically replace board state. |
 | `GET` | `/api/stories` | Scan story folders and return stages/overrides. |
 | `POST` | `/api/story-stage` | Set `{ id, stage }`; `stage: null` clears override. |
+| `POST` | `/api/launch-group` | Launch first six Chrome profiles for `{ id }`; loopback only. |
 
 ### Behaviour
 
@@ -436,6 +441,8 @@ project folder. It is intentionally small and dependency-free.
 - POST bodies are capped at 5 MB.
 - State saves require `profiles`, `rows`, and `logs` arrays.
 - Story overrides are written atomically to `story-overrides.json`.
+- `/api/launch-group` accepts requests only from loopback, validates Chrome
+  profile directory names, launches with no URL, and skips unmapped profiles.
 - `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` are sent.
 - The server binds `0.0.0.0` and prints Local + LAN URLs.
 - The LAN interface has no authentication. Use only on trusted networks.
@@ -546,3 +553,6 @@ After changing the board:
 15. Put a story title in a home group; wait 10 seconds; that story shows 06.
 16. Remove the title from the home group; wait 10 seconds; the story returns to
     its folder-detected stage.
+17. Confirm launch buttons appear only on the first five groups.
+18. Click one launch button with those Chrome profiles closed; six windows open
+    with no URL passed, and the seventh profile stays manual.
