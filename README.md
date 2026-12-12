@@ -24,6 +24,30 @@ persists state, scans the story folders, and stores manual story-stage overrides
 The design is deliberately editorial: paper/ink surfaces, mono labels, strong
 rules, restrained accent colours. Do not turn it into a generic admin template.
 
+### Screenshots
+
+All screenshots below use synthetic demo data. Profile names, Gmail addresses,
+group titles, story titles, and stages are placeholders; no real account or
+production story title is shown.
+
+**Profile Routing board** — group rails, slot states, and row actions:
+
+![Profile Routing board with demo accounts](docs/screenshots/01-board-home.png)
+
+**Video title suggestions** — typing `cosmic` shows numbered story suggestions;
+use the arrow keys and Enter to pick one:
+
+![Video title suggestions with demo stories](docs/screenshots/02-video-title-suggestions.png)
+
+**Story Pipeline** — Completed on the left, Work in progress on the right,
+with 10-stage badges and manual Auto/stage dropdowns:
+
+![Story Pipeline with demo stories](docs/screenshots/03-story-pipeline.png)
+
+**Bulk selection** — Select reveals checkboxes, select-all, and the stage chooser:
+
+![Bulk story selection with demo stories](docs/screenshots/04-bulk-selection.png)
+
 ---
 
 ## 2. Quick start
@@ -72,6 +96,7 @@ pages display a warning banner when loaded from a non-localhost hostname.
 | `lotties/working/*.json` | Looping animations used by working groups. |
 | `vendor/lottie.min.js` | Vendored lottie-web 5.12.2. No CDN dependency. |
 | `favicon.svg` | Themed tab icon. |
+| `docs/screenshots/*.png` | Synthetic feature screenshots embedded in this README. |
 | `START.bat` | Windows launcher for `server.py`. |
 | `HY4 dashboard continue prompt.txt` | Historical handoff prompt; not loaded by the app. |
 
