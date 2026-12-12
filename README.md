@@ -227,8 +227,8 @@ overrides and later folder stages still win; board matching only lifts a story
 that would otherwise be below stage 06. The Dashboard polls the state file every
 10 seconds, so title changes on the home page appear automatically.
 
-Stage 06 rows show a soft green pulsing dot before the stage badge. The pulse is
-slow and respects `prefers-reduced-motion`.
+Stage 06 rows show a small soft green pulsing dot inside the stage badge. The
+pulse is slow and respects `prefers-reduced-motion`.
 
 **Rescan** forces an immediate folder scan. The Dashboard also polls
 `/api/stories` every 10 seconds and re-renders only when the signature changes
