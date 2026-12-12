@@ -1,19 +1,9 @@
-"One self-contained HTML file " no..
-u can use multiple files, but stay in that foldere. create subfolders if you want..
-and the page doesnty have to be html .. it can be whatever you want. but has to be like how i described.
-Auto-save to browser storage + Export/Import JSON backup? [yes, both] If you need a real synced file across machines, that requires a backend — saving yes.
-Separate manual "Save snapshot" button? [no — auto-save is enough]
-a manual save progress is good.
-One master pool of ~40 profiles assigned to exactly one row each (prevents double-booking).
-4. 1–7 slots per row with Add/Remove, or locked at 7? [variable, default 7] ad remove. 7 default.
-5. yes
-6 yes
-7 Unassinged and idle is same. make it "Idle · Working · Done"
-8 yes
-9 yes
-10 both indevidual part, and a single buttton also which says done for this video. clickng that may mark the video as completed. 
-11 yes. 
-12 500, remove the old ones.
-13 yes
-14 gmal name shoudl always be visible.
-15 yes.
+Clipboard_Screenshot.png
+on left panle, the sorting wont change, onr githr panel, sorting would be reversed..
+Clipboard_Screenshot-1.png
+now its 27 top, 14 bottom.
+right soritn gwould be - top 14, 27 bottom.
+and working state is figured out by, if that title is on the homepage or ot. if any group has that or not. if found, that script is in working state. (working state means 06 video generating state.)
+Clipboard_Screenshot-2.png
+lets add this type of green dot/ball on the left of the Video Generating state.
+and Clipboard_Screenshot-3.png , make it slightly beat /pulse slowly

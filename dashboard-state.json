@@ -216,7 +216,7 @@
     {
       "id": "r0",
       "label": "Taskbar",
-      "title": "",
+      "title": "15. The Scariest Exoplanets Ever Found",
       "partCount": 7,
       "category": "video",
       "notes": "",
@@ -226,46 +226,46 @@
       "anim": 0,
       "slots": [
         {
-          "id": "mxk4irto-924140",
+          "id": "mxkczz04-cg453w",
           "profileId": "p0_0",
-          "part": 1,
-          "status": "idle"
+          "part": null,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-c19bps",
+          "id": "mxkczz04-m6ysky",
           "profileId": "p0_1",
-          "part": 2,
-          "status": "idle"
+          "part": null,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-6yvmh3",
+          "id": "mxkczz04-mejwpl",
           "profileId": "p0_2",
-          "part": 3,
-          "status": "idle"
+          "part": 1,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-6nvo5g",
+          "id": "mxkczz04-gsc7kz",
           "profileId": "p0_3",
-          "part": 4,
-          "status": "idle"
+          "part": 2,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-2n800d",
+          "id": "mxkczz04-3i8dkc",
           "profileId": "p0_4",
-          "part": 5,
-          "status": "idle"
+          "part": 3,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-y6p4zj",
+          "id": "mxkczz04-ap185j",
           "profileId": "p0_5",
-          "part": null,
-          "status": "idle"
+          "part": 4,
+          "status": "working"
         },
         {
-          "id": "mxk4irto-o4tc4z",
+          "id": "mxkczz04-fkmz5b",
           "profileId": "p0_6",
-          "part": null,
-          "status": "idle"
+          "part": 5,
+          "status": "working"
         }
       ]
     },
@@ -282,43 +282,43 @@
       "anim": 3,
       "slots": [
         {
-          "id": "mxk4irto-x5tg5w",
+          "id": "mxkczz04-u0bcwo",
           "profileId": "p1_0",
           "part": 1,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-bif682",
+          "id": "mxkczz04-mry0el",
           "profileId": "p1_1",
           "part": 2,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-13y1ba",
+          "id": "mxkczz04-wba406",
           "profileId": "p1_2",
           "part": 3,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-dxl3id",
+          "id": "mxkczz04-omlvw7",
           "profileId": "p1_3",
           "part": 4,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-z6y9k7",
+          "id": "mxkczz04-t4jj1q",
           "profileId": "p1_4",
           "part": 5,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-y6ije5",
+          "id": "mxkczz04-2onbsu",
           "profileId": "p1_5",
           "part": null,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-tx4yxm",
+          "id": "mxkczz04-c1fba3",
           "profileId": "p1_6",
           "part": null,
           "status": "idle"
@@ -338,43 +338,43 @@
       "anim": 2,
       "slots": [
         {
-          "id": "mxk4irto-jvge7v",
+          "id": "mxkczz04-weatey",
           "profileId": "p2_0",
           "part": 1,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-fxfak9",
+          "id": "mxkczz04-zdwqq7",
           "profileId": "p2_1",
           "part": 2,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-z6e6x8",
+          "id": "mxkczz04-2uhpwm",
           "profileId": "p2_2",
           "part": 3,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-n6zdh7",
+          "id": "mxkczz04-wslv3y",
           "profileId": "p2_3",
           "part": 4,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-nv3q0j",
+          "id": "mxkczz04-esjqxg",
           "profileId": "p2_4",
           "part": 5,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-2ukf5l",
+          "id": "mxkczz04-ewbw4l",
           "profileId": "p2_5",
           "part": null,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-2g0213",
+          "id": "mxkczz04-b9ncn6",
           "profileId": "p2_6",
           "part": null,
           "status": "idle"
@@ -394,43 +394,43 @@
       "anim": 3,
       "slots": [
         {
-          "id": "mxk4irto-2tqtxa",
+          "id": "mxkczz04-8iav9o",
           "profileId": "p3_0",
           "part": 1,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-dfp8p1",
+          "id": "mxkczz04-g85owr",
           "profileId": "p3_1",
           "part": 2,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-aae0d8",
+          "id": "mxkczz04-wpzcm5",
           "profileId": "p3_2",
           "part": 3,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-kh1igz",
+          "id": "mxkczz04-k5jr5r",
           "profileId": "p3_3",
           "part": 4,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-d0wkia",
+          "id": "mxkczz04-a075hy",
           "profileId": "p3_4",
           "part": 5,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-ilp6ur",
+          "id": "mxkczz04-r8w9ng",
           "profileId": "p3_5",
           "part": null,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-p7713u",
+          "id": "mxkczz04-j4ce2v",
           "profileId": "p3_6",
           "part": null,
           "status": "idle"
@@ -450,43 +450,43 @@
       "anim": 4,
       "slots": [
         {
-          "id": "mxk4irto-se7y3s",
+          "id": "mxkczz04-jcudyt",
           "profileId": "p5_0",
           "part": 1,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-0hzem3",
+          "id": "mxkczz04-jn8tga",
           "profileId": "p5_1",
           "part": 2,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-rnpsiu",
+          "id": "mxkczz04-7udhij",
           "profileId": "p5_2",
           "part": 3,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-nbrfxp",
+          "id": "mxkczz04-yr9baz",
           "profileId": "p5_3",
           "part": 4,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-lzvdzg",
+          "id": "mxkczz04-tbhpo8",
           "profileId": "p5_4",
           "part": 5,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-50hes4",
+          "id": "mxkczz04-fuq15l",
           "profileId": "p5_5",
           "part": null,
           "status": "idle"
         },
         {
-          "id": "mxk4irto-e6aq6d",
+          "id": "mxkczz04-c96a3j",
           "profileId": "p5_6",
           "part": null,
           "status": "idle"
@@ -1292,6 +1292,114 @@
       "ts": 1797062020462,
       "type": "status",
       "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "dmxk536dhkixpt",
+      "ts": 1797063297029,
+      "type": "save",
+      "text": "Manual save from dashboard."
+    },
+    {
+      "id": "mxk537pj-3s7aji",
+      "ts": 1797063298759,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "dmxkb6776jnmew",
+      "ts": 1797073515762,
+      "type": "save",
+      "text": "Manual save from dashboard."
+    },
+    {
+      "id": "mxkb6gc3-bupv11",
+      "ts": 1797073527603,
+      "type": "part",
+      "text": "Nafiw05 set to part none in Taskbar."
+    },
+    {
+      "id": "mxkb6hu9-qgthhk",
+      "ts": 1797073529553,
+      "type": "part",
+      "text": "Mdyeasinhasan88 set to part none in Taskbar."
+    },
+    {
+      "id": "mxkb6jiv-i6q6da",
+      "ts": 1797073531735,
+      "type": "part",
+      "text": "Nafiwill set to part 1 in Taskbar."
+    },
+    {
+      "id": "mxkb6l6t-57cupn",
+      "ts": 1797073533893,
+      "type": "part",
+      "text": "Nafiwyeasin2025 set to part 2 in Taskbar."
+    },
+    {
+      "id": "mxkb6mtk-gieo7y",
+      "ts": 1797073536008,
+      "type": "part",
+      "text": "Mahithossain99 set to part 3 in Taskbar."
+    },
+    {
+      "id": "mxkb6oal-43adwi",
+      "ts": 1797073537917,
+      "type": "part",
+      "text": "Mdrashedali2011 set to part 4 in Taskbar."
+    },
+    {
+      "id": "mxkb6pr4-xjssm9",
+      "ts": 1797073539808,
+      "type": "part",
+      "text": "Naf.fan.ac set to part 5 in Taskbar."
+    },
+    {
+      "id": "mxkbbcty-s8md19",
+      "ts": 1797073756342,
+      "type": "row",
+      "text": "Video title picked from story 15: \"15. The Scariest Exoplanets Ever Found\" in Taskbar."
+    },
+    {
+      "id": "mxkczjqr-mx9wd9",
+      "ts": 1797076564659,
+      "type": "status",
+      "text": "Nafiwyeasin2025 → Working in Taskbar · part 2."
+    },
+    {
+      "id": "mxkczl4b-2ukpac",
+      "ts": 1797076566443,
+      "type": "status",
+      "text": "Mahithossain99 → Working in Taskbar · part 3."
+    },
+    {
+      "id": "mxkczmb0-46ffna",
+      "ts": 1797076567980,
+      "type": "status",
+      "text": "Mdrashedali2011 → Working in Taskbar · part 4."
+    },
+    {
+      "id": "mxkczo9z-afcbgb",
+      "ts": 1797076570535,
+      "type": "status",
+      "text": "Naf.fan.ac → Working in Taskbar · part 5."
+    },
+    {
+      "id": "mxkczq9g-z53qb9",
+      "ts": 1797076573108,
+      "type": "status",
+      "text": "Nafiwyeasin2025 → Idle in Taskbar · part 2."
+    },
+    {
+      "id": "mxkczzuc-g52b7s",
+      "ts": 1797076585524,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxkdipai-a4441o",
+      "ts": 1797077458314,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
     }
   ],
   "history": [
