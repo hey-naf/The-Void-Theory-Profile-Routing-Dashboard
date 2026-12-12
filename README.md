@@ -209,13 +209,26 @@ the working set has 7.
 
 A two-pane card:
 
-- **Completed** — only stage `10` Uploaded to YouTube, descending by number.
-- **Work in progress** — every story in stages `01` through `09`, descending by
-  number.
+- **Completed** — only stage `10` Uploaded to YouTube, descending by number
+  (`13` down to `01`).
+- **Work in progress** — every story in stages `01` through `09`, ascending by
+  number (`14` down to `27`).
 
 The header shows the completed count, in-progress count, and average
 progression. Each row shows the story number, title, numbered stage badge,
 10-segment meter, stage percentage, and an Auto/stage dropdown.
+
+### Board-driven stage 06
+
+Stage `06 Video’s Generating` has no folder-file signal. It is driven by the
+home page: if any group’s **Video title** matches a story title, that story is
+shown at stage 06. Matching ignores case, accents, and punctuation. Manual
+overrides and later folder stages still win; board matching only lifts a story
+that would otherwise be below stage 06. The Dashboard polls the state file every
+10 seconds, so title changes on the home page appear automatically.
+
+Stage 06 rows show a soft green pulsing dot before the stage badge. The pulse is
+slow and respects `prefers-reduced-motion`.
 
 **Rescan** forces an immediate folder scan. The Dashboard also polls
 `/api/stories` every 10 seconds and re-renders only when the signature changes
@@ -504,7 +517,8 @@ Export a JSON backup from the board or Dashboard. The board also keeps
 - A non-part video only auto-marks stage 08 when at least 80% of the story title
   appears in its filename. Shorts or alternate cuts without the title do not count.
 - A single part/chunk MP4 auto-marks stage 07, even if more parts are expected.
-- Stage 06 is never auto-detected; it exists for manual "generating" state.
+- Stage 06 has no folder-file signal; it can be set manually or by a matching
+  home-page Video title.
 - Manual overrides follow the story number, not the title.
 - The Dashboard polls every 10 seconds; it is not a websocket/live push.
 - `dashboard-state.backup.json` is a stale manual backup, not a rolling backup.
@@ -531,3 +545,8 @@ After changing the board:
     (manual over detected 07), story 13 = 10 (manual over detected 09).
 12. Type `cosmic` in a Video title box; pick story 19 with ↓ then Enter.
 13. Confirm Dashboard panes read Completed 13 and Work in progress 14.
+14. Confirm Completed is `13 → 01` and Work in progress is `14 → 27`.
+15. Put a story title in a home group; wait 10 seconds; that story shows 06 with
+    a pulsing green dot.
+16. Remove the title from the home group; wait 10 seconds; the story returns to
+    its folder-detected stage.

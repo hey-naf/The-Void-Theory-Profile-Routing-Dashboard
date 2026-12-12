@@ -112,6 +112,29 @@
     }));
   }
 
+  function comparableTitle(value) {
+    return String(value || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function applyBoardWorkingStage() {
+    var onBoard = Object.create(null);
+    (state.rows || []).forEach(function (row) {
+      var key = comparableTitle(row.title);
+      if (key) onBoard[key] = true;
+    });
+    stories.forEach(function (s) {
+      s.boardWorking = !!onBoard[comparableTitle(s.title)];
+      var base = s.overrideStage != null ? s.overrideStage : Number(s.detectedStage || s.stage);
+      var next = base;
+      if (s.overrideStage == null && s.boardWorking && next < 6) next = 6;
+      s.stage = next;
+      s.stageName = STAGES[next - 1];
+      s.progress = Math.round((next - 1) / (STAGE_COUNT - 1) * 100);
+    });
+  }
+
   async function loadStories() {
     var before = storySig;
     try {
@@ -121,6 +144,7 @@
       stories = Array.isArray(data.stories) ? data.stories : [];
       storyRoot = data.root || '';
       storyAvailable = true;
+      applyBoardWorkingStage();
     } catch (e) {
       storyAvailable = false;
       return false;
@@ -148,6 +172,20 @@
     storageMode = serverUp ? 'file' : 'browser';
     await loadStories();
     pruneSelection();
+  }
+
+  async function refreshBoardState() {
+    try {
+      var res = await fetch(API + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return false;
+      var raw = await res.json();
+      var before = JSON.stringify((state.rows || []).map(function (r) { return r.title; }));
+      rawState = raw;
+      state = normalize(rawState);
+      return before !== JSON.stringify((state.rows || []).map(function (r) { return r.title; }));
+    } catch (e) {
+      return false;
+    }
   }
 
   function rowName(row, i) {
@@ -310,6 +348,7 @@
       '<div class="story-body">' +
         '<div class="story-top">' +
           '<span class="story-title" title="' + esc(s.folder) + '">' + esc(s.title) + '</span>' +
+          (s.stage === 6 ? '<span class="stage-signal" aria-hidden="true"></span>' : '') +
           '<span class="story-stage stage-badge stage-badge-' + s.stage + '">' +
             pad2(s.stage) + ' ' + esc(s.stageName) + '</span>' +
         '</div>' +
@@ -406,6 +445,8 @@
     }
     var completed = stories.filter(function (s) { return s.stage === STAGE_COUNT; });
     var working = stories.filter(function (s) { return s.stage < STAGE_COUNT; });
+    completed.sort(function (a, b) { return b.number - a.number; });
+    working.sort(function (a, b) { return a.number - b.number; });
     var total = stories.length || 1;
     var rate = Math.round(stories.reduce(function (sum, s) { return sum + s.progress; }, 0) / total);
     var selectedCount = Object.keys(selectedStories).length;
@@ -712,6 +753,7 @@
         if (!dashUndo.length) return;
         rawState = JSON.parse(dashUndo.pop());
         state = normalize(rawState);
+        applyBoardWorkingStage();
         render();
         saveDashState();
         toast('Dashboard change undone', 'ok');
@@ -757,6 +799,7 @@
     pushDashUndo();
     rawState = raw;
     state = normalize(rawState);
+    applyBoardWorkingStage();
     dashLog('data', 'Imported backup from dashboard: ' + state.profiles.length + ' profiles, ' + state.rows.length + ' groups.');
     drawerMode = null;
     render();
@@ -769,14 +812,21 @@
 
   setInterval(function () {
     if (document.hidden) return;
-    loadStories().then(function (changed) {
-      if (changed) storyRefreshPending = true;
-      if (storyRefreshPending && !dragSelecting) {
-        storyRefreshPending = false;
-        pruneSelection();
-        renderDrawer();
-        render();
-      }
+    refreshBoardState().then(function (stateChanged) {
+      return loadStories().then(function (storiesChanged) {
+        var beforeSig = storySig;
+        if (stateChanged) {
+          applyBoardWorkingStage();
+          storySig = storySignature();
+        }
+        if (storiesChanged || stateChanged || beforeSig !== storySig) storyRefreshPending = true;
+        if (storyRefreshPending && !dragSelecting) {
+          storyRefreshPending = false;
+          pruneSelection();
+          renderDrawer();
+          render();
+        }
+      });
     });
   }, 10000);
 

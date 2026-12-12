@@ -82,6 +82,7 @@
 }
 .story-row.stage-6 {
   --stage-color: #7FA96C; --stage-bg: #EAF2E4; --stage-line: #C3D8B5; --stage-fg: #4B6C3B;
+  --signal-ring: rgba(127, 169, 108, .42);
 }
 .story-row.stage-7 {
   --stage-color: #5A8F63; --stage-bg: #E7F1E7; --stage-line: #B9D8BA; --stage-fg: #356C43;
@@ -114,6 +115,7 @@ html.dark .story-row.stage-5 {
 }
 html.dark .story-row.stage-6 {
   --stage-color: #98BE7E; --stage-bg: #2B3827; --stage-line: #4F6441; --stage-fg: #CFE3B6;
+  --signal-ring: rgba(152, 190, 126, .42);
 }
 html.dark .story-row.stage-7 {
   --stage-color: #7FB88B; --stage-bg: #26382B; --stage-line: #46654E; --stage-fg: #C0E2C7;
@@ -141,6 +143,18 @@ html.dark .story-row.stage-10 {
   color: var(--stage-fg, var(--muted)); white-space: nowrap; padding: 2px 4px;
   border: 1px solid var(--stage-line, var(--rule));
   background: var(--stage-bg, var(--paper-2));
+}
+.stage-signal {
+  width: 7px; height: 7px; flex: none; border-radius: 50%;
+  background: var(--stage-color, var(--done));
+  animation: signal-beat 2.8s ease-in-out infinite;
+}
+@keyframes signal-beat {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--signal-ring, rgba(127, 169, 108, .42)); }
+  50% { transform: scale(1.18); box-shadow: 0 0 0 4px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-signal { animation: none; }
 }
 .story-sub { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
 .story-sub > span { font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
