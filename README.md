@@ -1,0 +1,508 @@
+# Claude Dashboard — Handoff README
+
+Last updated: 2026-12-12
+Project folder: `C:\Users\Naf\Desktop\Claude Dashboard`
+
+This file is the working memory for the project. Read it before changing the UI,
+the state model, the story scanner, or the local server.
+
+---
+
+## 1. What this is
+
+A local-only production board for a YouTube/story workflow. It has two pages:
+
+- `index.html` — the **Profile Routing** board. Manage Chrome/Gmail profiles,
+  assign them to groups, track video parts, and mark work idle / working / done.
+- `dashboard.html` — the **Dashboard**. Read-only analytics plus the Story
+  Pipeline tracker for the 27 story folders on `G:`.
+
+The app is plain HTML/CSS/JavaScript. No build step, no framework, no npm.
+`server.py` is a small Python standard-library server that serves the files,
+persists state, scans the story folders, and stores manual story-stage overrides.
+
+The design is deliberately editorial: paper/ink surfaces, mono labels, strong
+rules, restrained accent colours. Do not turn it into a generic admin template.
+
+---
+
+## 2. Quick start
+
+Double-click `START.bat`.
+
+It starts `server.py` with Python and opens the board in the default browser.
+The server picks a free port in the `8765–8775` range.
+
+The console now prints:
+
+```text
+Local: http://127.0.0.1:8765/
+LAN:   http://192.168.x.x:8765/
+```
+
+Open the LAN address on a phone connected to the same Wi-Fi. Windows Firewall
+may ask for permission; allow Python on **Private networks**.
+
+**Do not open `index.html` directly from disk for normal use.** `file://` blocks
+the JSON fetches used by the Lottie rail animations, the story API, and the
+Dashboard state. Use the server.
+
+The server binds to `0.0.0.0`, so LAN access is enabled. There is **no
+authentication**. Anyone on the same network can view and change the board. Both
+pages display a warning banner when loaded from a non-localhost hostname.
+
+---
+
+## 3. File map
+
+| Path | Purpose |
+|---|---|
+| `index.html` | Profile Routing board markup. |
+| `app.js` | Board logic: profiles, groups, slots, statuses, undo, import/export, drawers, Lottie rails. |
+| `styles.css` | Shared shell + board styles, theme variables, drawer/toast styles. |
+| `dashboard.html` | Dashboard markup, action buttons, drawers, LAN warning slot. |
+| `dashboard.js` | Dashboard charts, Story Pipeline, drag selection, auto-refresh, actions, drawers. |
+| `dashboard.css` | Dashboard-only layout, story rows, badges, meters, responsive rules. |
+| `server.py` | Local HTTP server, state API, story scanner, override API. |
+| `dashboard-state.json` | Live board state. Written by the server. Do not hand-edit while running. |
+| `dashboard-state.backup.json` | Older manual backup; not automatically restored. |
+| `story-overrides.json` | Manual story-stage overrides, keyed by story number. |
+| `lotties/manifest.json` | Lists available idle/working Lottie files. |
+| `lotties/idle/*.json` | Looping animations used by idle groups. |
+| `lotties/working/*.json` | Looping animations used by working groups. |
+| `vendor/lottie.min.js` | Vendored lottie-web 5.12.2. No CDN dependency. |
+| `favicon.svg` | Themed tab icon. |
+| `START.bat` | Windows launcher for `server.py`. |
+| `HY4 dashboard continue prompt.txt` | Historical handoff prompt; not loaded by the app. |
+
+---
+
+## 4. Data flow
+
+### Board state
+
+`dashboard-state.json` is the source of truth when the server is running.
+The browser also mirrors the state to localStorage under:
+
+```text
+profile-routing-board.v1
+```
+
+The server validates only the top-level shape on save:
+
+```json
+{
+  "version": 1,
+  "profiles": [],
+  "rows": [],
+  "logs": [],
+  "history": [],
+  "parts7": true,
+  "g5names": {}
+}
+```
+
+`parts7` and `g5names` are legacy/board extras. The Dashboard keeps the raw
+object for save/export so those fields are not lost. Its display model only
+normalizes `profiles`, `rows`, `logs`, and `history`.
+
+### Board shape
+
+- `profiles[]`: `{ id, name, email, note }`
+- `rows[]`: `{ id, label, title, partCount, category, notes, accent, collapsed, completed, anim, slots[] }`
+- `slots[]`: `{ id, profileId, part, status }`
+- `status`: `idle` | `working` | `done`
+- `logs[]`: `{ id, ts, type, text }`
+- `history[]`: `{ id, ts, group, title, parts }`
+
+A profile can appear in only one slot. The normalizer deduplicates profile IDs
+and prevents a profile being claimed twice.
+
+### Why the state is kept in a file
+
+It makes the board usable offline, survives browser cache clears, and lets both
+pages read the same data. The browser copy is a fallback, not the primary store.
+
+---
+
+## 5. Board page — `index.html`
+
+### Main interactions
+
+- **Add group** creates a row with a configurable number of parts.
+- Each slot holds one Chrome profile; `Idle`, `Working`, `Done` set the slot state.
+- **Batch Idle / Working** sets every assigned slot in that group.
+- Part numbers can be adjusted with the `+` / `−` controls.
+- Group completion is explicit and moves the group into the completed section.
+- **Profiles** opens the master pool drawer.
+- **Log** opens the activity drawer with search, type filter, clear, and notes.
+- **Save now / Export / Import** operate on the full state.
+- **Undo** uses serialized state snapshots; `Ctrl/Cmd+Z` also works outside inputs.
+- **Search / Filter** filter visible groups.
+- **Theme** toggles `html.dark` and stores `profile-board-theme`.
+
+### Video title suggestions
+
+The board fetches `/api/stories` on load and offers suggestions inside each
+**Video title** input:
+
+- Suggestion source: stages `01` through `07` only. Exported, thumbnail,
+  uploaded, and non-story entries are excluded.
+- Typing `cosmic` or `19` shows matching numbered titles.
+- **↓ / ↑** move through the list, **Enter** picks, **Esc** closes it.
+- Picking inserts the full visible value, e.g.
+  `19. Cosmic Web; The Hidden Skeleton of the Universe`.
+- The pick is logged as a normal row-title change and saved with board state.
+  It never writes a story-stage override.
+- In `file://` mode the API is unavailable, so suggestions stay empty and the
+  input remains a normal text field.
+
+### Rail animations
+
+Each group rail contains a 36px Lottie animation under the GROUP label.
+
+- A group is **working** if it is not completed and at least one assigned slot is
+  `working`.
+- Working groups draw from `lotties/working`; all others draw from `lotties/idle`.
+- The per-row `anim` index is stored in state, so a group keeps its pick.
+- The dice button beside Idle/Working rerolls that group’s animation.
+- The header sparkle button toggles all animations and stores
+  `profile-board-anim` (`on` / `off`).
+- Animation JSON is fetched once and cached in memory. Instances are destroyed
+  on every board render.
+- To add an animation: drop the JSON in the correct folder and add its filename
+  to `lotties/manifest.json`. No code change is needed.
+
+`man-in-the-park.json` was removed at Naf’s request; the idle set has 6 files,
+the working set has 7.
+
+---
+
+## 6. Dashboard page — `dashboard.html`
+
+### Top section: Story Pipeline
+
+A two-pane card:
+
+- **Completed** — only stage `10` Uploaded to YouTube, descending by number.
+- **Work in progress** — every story in stages `01` through `09`, descending by
+  number.
+
+The header shows the completed count, in-progress count, and average
+progression. Each row shows the story number, title, numbered stage badge,
+10-segment meter, stage percentage, and an Auto/stage dropdown.
+
+**Rescan** forces an immediate folder scan. The Dashboard also polls
+`/api/stories` every 10 seconds and re-renders only when the signature changes
+(number, title, folder, stage, or override).
+
+### Multi-selection
+
+Checkboxes are hidden by default.
+
+- Each pane header has **Select**. It reveals checkboxes, select-all, and the
+  bulk bar; the same button becomes **Done** and clears the selection.
+- Drag-selection works only in the **Completed** pane. A normal drag clears the
+  previous selection; Ctrl/Cmd/Shift drag adds. Text selection is disabled in
+  that pane.
+- Bulk actions: choose a stage and **Apply to selected**, or choose **Auto** to
+  clear manual overrides. **Clear** clears the selection.
+- Bulk stage changes are parallel POSTs to `/api/story-stage`.
+- The list scroll position is preserved across re-renders.
+- The list scrollbar is transparent by default and appears while scrolling,
+  then hides after 3 seconds.
+
+### Other Dashboard sections
+
+- Current snapshot
+- Status breakdown donut
+- Group progress
+- Activity — last 14 days
+- Completed work table
+
+### Dashboard header actions
+
+- **Undo** — reverses Dashboard-side state changes (import, clear log). It is
+  not the board’s undo stack.
+- **Save now** — writes the raw state and adds a log entry.
+- **Export** — downloads the raw state as JSON.
+- **Import** — validates a JSON backup, confirms, replaces state, saves, and
+  reloads stories.
+- **Profiles** — read-only drawer; edit on the board.
+- **Log** — read-only activity drawer; can clear the log.
+
+---
+
+## 7. Story Pipeline rules
+
+### Root
+
+```text
+G:\CONTENTS\4. The Void Theory (^.^)\
+```
+
+`STORY_ROOT` lives in `server.py`. If the folder moves, change that constant.
+
+The scanner includes only folders matching `^(\d+)\.\s*(.+)$` with a number of
+1 or more. It excludes `0. Images`, `BACKGROUND MUSIC`, `Plain-Script`,
+`nn. TEMPLATE`, and any other non-numbered folder.
+
+### Ten stages
+
+| # | Name | Meaning |
+|---|---|---|
+| 01 | Brainstorm Title | Folder/title exists; no script yet. |
+| 02 | Script Written | A script file exists at the story root and is unaudited. |
+| 03 | Audited Script | A script `.docx` exists inside a `DEFAULT` subfolder. |
+| 04 | Script Chunks | `Part N` / `Chunk N` markdown scripts exist. |
+| 05 | Voiceover’s Generated | Part ZIP voiceover packages match the chunk set. |
+| 06 | Video’s Generating | **Manual only** — no filename signal selects it. |
+| 07 | Chunks Rendered | A video with "Part"/"Chunk" in its filename exists. |
+| 08 | Video Exported | A non-part video whose filename matches the story title exists. |
+| 09 | Thumbnails Generated | A root-level image exists. Upload is not implied. |
+| 10 | Uploaded to YouTube | **Manual only** — never auto-detected. |
+
+### Detection logic
+
+The scanner looks at filenames and folder names, never file contents:
+
+- Script files: `.md`, `.txt`, `.doc`, `.docx`, `.rtf`, excluding names matching
+  instruction / style-lock / research / policy / template. A `Research Note.docx`
+  is never treated as the script.
+- Script audit: a script `.docx` directly in the story root is **unaudited**
+  (02). A script `.docx` inside any folder whose name contains `DEFAULT` is
+  **audited** (03). If both exist, the `DEFAULT` copy wins. The old
+  filename-keyword audit rule was removed.
+- Chunks: `Part N` / `Chunk N` numbers found in `.md` files anywhere under the
+  story folder.
+- Voiceovers: part `.zip` files with matching `Part N` numbers; the
+  `claude-kurzgesagt-...` package is ignored. Audio files are counted, but do not
+  advance the stage on their own.
+- Videos: a video containing "Part" or "Chunk" is rendered chunk footage (07).
+  A video without either word must also match the story title to count as the
+  exported video (08). Title matching normalizes case, accents and punctuation,
+  then requires either the full title phrase or at least 80% of its words.
+- Thumbnails: any image (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`,
+  `.tif`, `.tiff`) directly in the story root means thumbnails are done (09).
+- Upload: stage 10 is manual only. No file pattern can select it automatically.
+- Stage priority: root image → 09; title-matching final video → 08; part/chunk
+  video → 07; matching part MD + ZIP numbers → 05; any part MD → 04; audited
+  script DOCX → 03; other script → 02; otherwise → 01. Stage 06 is skipped by
+  auto-detection.
+
+Worked examples:
+
+- Story 15 has `ExoPlanets - Part 1 & 2.mp4`, so it auto-detects as
+  **07 Chunks Rendered**, not an exported video.
+- Story 13 has a root thumbnail image, so it auto-detects as
+  **09 Thumbnails Generated**. Its manual override keeps it at 10 Uploaded.
+- Story 16 has its script `.docx` inside `Default/`, so its script evidence is
+  **03 Audited Script**; matching part MD/ZIP files then lift it to 05.
+
+This is evidence-based, not authoritative. Manual overrides are the escape hatch.
+
+### Folder naming
+
+The current standard is:
+
+```text
+19. Story Title\
+  19. DEFAULT\
+  19. PARTS\
+  19. Voiceovers\
+```
+
+The scanner also understands older forms such as `19--DEFAULT`,
+`1--Default`, and `13. Script for Voiceovers`. It matches the words, not the
+exact prefix. The 36 folders under 13–27 were normalized to `NN. NAME` on
+2026-12-12; no further rename is required for detection.
+
+### Titles and reordering
+
+The leading number is the identity and sort key. Everything after the first
+dot and space is the title.
+
+```text
+19. Cosmic Web; The Hidden Skeleton of the Universe
+```
+
+becomes title `Cosmic Web; The Hidden Skeleton of the Universe`. Rename it to:
+
+```text
+19. The Hidden Skeleton of the Universe: The Cosmic Web
+```
+
+and the Dashboard picks up the new title within about 10 seconds. Renumbering
+folders reorders the Dashboard automatically.
+
+**Important:** manual stage overrides are stored by number. If you renumber a
+story, its override stays with that number, not with the title/content.
+
+### Auto vs manual
+
+- Auto-detection returns stage 09 when a root-level image is present.
+- Auto-detection never returns stage 10. Uploaded to YouTube is manual only.
+- A manual override always wins over detection, including forcing 10 before a
+  thumbnail exists, or forcing a stage despite misleading filenames.
+- Selecting **Auto** in a row clears that story’s override.
+- Bulk **Auto** clears overrides for every selected story.
+- `story-overrides.json` is separate from board state so story tracking can be
+  reset independently.
+- On 2026-12-12 the old 8-stage overrides were migrated: old 6 → new 7, old 7 →
+  new 8, old 8 → new 10. The pre-migration file was kept as
+  `story-overrides.json.bak-8stage`.
+
+---
+
+## 8. Stage colours
+
+The palette is intentionally soft and ordered from light pink to dark green:
+
+| Stage | Colour |
+|---|---|
+| 01 Brainstorm Title | `#D94FB8` pink |
+| 02 Script Written | `#FF9EA4` soft coral |
+| 03 Audited Script | `#FFA1C8` light pink |
+| 04 Script Chunks | `#C87BA8` muted rose |
+| 05 Voiceover’s Generated | `#9CB77F` light sage |
+| 06 Video’s Generating | `#7FA96C` yellow-green |
+| 07 Chunks Rendered | `#5A8F63` soft green |
+| 08 Video Exported | `#2E7D5B` green |
+| 09 Thumbnails Generated | `#1B553C` dark green |
+| 10 Uploaded to YouTube | `#123F2E` deepest green |
+
+The three pink values came from the brain emoji Naf supplied. Each stage defines
+`--stage-color`, `--stage-bg`, `--stage-line`, and `--stage-fg` on
+`.story-row.stage-N` in `dashboard.css`. The badge uses the tinted background;
+the row left edge and filled meter segments use `--stage-color`, so they stay in
+sync. Dark-theme variants are defined separately.
+
+To change the palette, edit those ten blocks, not individual badges.
+
+---
+
+## 9. Server and API
+
+`server.py` uses `SimpleHTTPRequestHandler` + `ThreadingHTTPServer`, serving the
+project folder. It is intentionally small and dependency-free.
+
+### Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/state` | Return `dashboard-state.json` (404 if absent). |
+| `POST` | `/api/state` | Validate and atomically replace board state. |
+| `GET` | `/api/stories` | Scan story folders and return stages/overrides. |
+| `POST` | `/api/story-stage` | Set `{ id, stage }`; `stage: null` clears override. |
+
+### Behaviour
+
+- State saves are atomic via `dashboard-state.json.tmp` then `os.replace`.
+- POST bodies are capped at 5 MB.
+- State saves require `profiles`, `rows`, and `logs` arrays.
+- Story overrides are written atomically to `story-overrides.json`.
+- `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` are sent.
+- The server binds `0.0.0.0` and prints Local + LAN URLs.
+- The LAN interface has no authentication. Use only on trusted networks.
+
+---
+
+## 10. Why these choices
+
+- **Local server instead of a hosted app:** the story library lives on `G:`, and
+  the board must work offline. A local server can scan it without uploading
+  anything.
+- **Two pages instead of one:** the board is for editing assignments; the
+  Dashboard is for reading progress. Mixing them made the board noisy.
+- **File-based state:** transparent, easy to back up, and readable by both pages.
+- **Evidence-based story detection:** the folders have evolved over time, so
+  exact-name rules would break. Word matching plus manual override is resilient.
+- **"Part" blocks Video Exported:** a video with Part/Chunk in its name is
+  rendered chunk footage (07), not the exported video (08). This fixes story 15.
+- **Root image means Thumbnails Generated:** by Naf's new rule, a root image is
+  stage 09 only. Upload is a separate manual stage 10.
+- **Manual-only stage 06:** "Video’s Generating" has no reliable file signal, so
+  it is set from the dropdown/bulk chooser only.
+- **Number-based identity:** lets Naf reorder stories by renumbering folders
+  without touching the Dashboard.
+- **Two-pane Dashboard:** all stories for review, working stages for focus.
+- **Pink-to-green palette:** stage 1 is the “brainstorm” brain-pink; the ramp
+  moves toward dark green as work approaches completion.
+- **Vendored Lottie:** no CDN, no network dependency, works on the LAN.
+- **No framework:** the whole app is readable in a text editor and has no build
+  step to break.
+
+---
+
+## 11. How to change safely
+
+### Add or replace a Lottie
+
+1. Put the JSON in `lotties/idle/` or `lotties/working/`.
+2. Add the filename to the matching array in `lotties/manifest.json`.
+3. Reload the board. No JavaScript change needed.
+
+### Add or change a story stage
+
+Update all of these together:
+
+- `server.py` → `STAGE_NAMES`
+- `dashboard.js` → `STAGES`
+- `dashboard.css` → `.story-row.stage-N` variables
+- `server.py` → `detect_stage()` if the stage has a new file signal
+
+### Change story root
+
+Edit `STORY_ROOT` in `server.py`, restart the server, then rescan.
+
+### Change board state shape
+
+Update `normalizeState()` in `app.js` and `normalize()` in `dashboard.js`.
+Remember that Dashboard export/save uses the raw state, so do not drop fields
+that the board still needs.
+
+### Before risky changes
+
+Export a JSON backup from the board or Dashboard. The board also keeps
+`dashboard-state.backup.json`, but it is not automatically refreshed.
+
+---
+
+## 12. Known limitations / gotchas
+
+- LAN access is unauthenticated. Do not use it on public Wi-Fi.
+- Windows Firewall can block the LAN port even when the server is bound to
+  `0.0.0.0`.
+- `file://` mode loses Lottie animations, the story API, and Dashboard scanning.
+- A root-level image auto-marks stage 09 Thumbnails Generated, not Uploaded.
+  Stage 10 always needs a manual choice.
+- A non-part video only auto-marks stage 08 when at least 80% of the story title
+  appears in its filename. Shorts or alternate cuts without the title do not count.
+- A single part/chunk MP4 auto-marks stage 07, even if more parts are expected.
+- Stage 06 is never auto-detected; it exists for manual "generating" state.
+- Manual overrides follow the story number, not the title.
+- The Dashboard polls every 10 seconds; it is not a websocket/live push.
+- `dashboard-state.backup.json` is a stale manual backup, not a rolling backup.
+- Story scanning reads filenames only, so large video files are not opened.
+
+---
+
+## 13. Verification checklist
+
+After changing the board:
+
+1. Start `START.bat`.
+2. Board loads with groups and Lottie rails.
+3. Toggle a group to Working; button uses the group accent; rail switches to a
+   working animation.
+4. Save now, export, import a backup, and undo.
+5. Dashboard loads with charts and Story Pipeline.
+6. Rescan stories; check counts and stages.
+7. Select a story, set a manual stage, then set Auto; the override clears.
+8. Drag-select several stories in Completed; bulk Apply and bulk Auto work.
+9. Rename a story folder title/number; wait 10 seconds and confirm auto-update.
+10. Open the LAN URL on a phone; the warning banner appears.
+11. Confirm the 10-stage examples: story 15 = 07, story 16 = 05, story 14 = 08
+    (manual over detected 07), story 13 = 10 (manual over detected 09).
+12. Type `cosmic` in a Video title box; pick story 19 with ↓ then Enter.
+13. Confirm Dashboard panes read Completed 13 and Work in progress 14.

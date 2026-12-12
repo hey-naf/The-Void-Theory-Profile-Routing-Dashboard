@@ -1,0 +1,19 @@
+{
+  "idle": [
+    "lovely-cat.json",
+    "loader-cat.json",
+    "cat-sleeping.json",
+    "cat-feeling-love.json",
+    "sweet-teapot.json",
+    "frog-catching-insect.json"
+  ],
+  "working": [
+    "blobs-shape.json",
+    "circle-cycle.json",
+    "juggling-master.json",
+    "manager-with-megaphone.json",
+    "server-maintenance.json",
+    "wok-pan-fire.json",
+    "young-man-idea.json"
+  ]
+}

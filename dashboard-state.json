@@ -1,0 +1,1322 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "p0_0",
+      "name": "Nafiw05",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_1",
+      "name": "Mdyeasinhasan88",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_2",
+      "name": "Nafiwill",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_3",
+      "name": "Nafiwyeasin2025",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_4",
+      "name": "Mahithossain99",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_5",
+      "name": "Mdrashedali2011",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p0_6",
+      "name": "Naf.fan.ac",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_0",
+      "name": "Abdullah Al Mamun",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_1",
+      "name": "All Habibi Wallah",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_2",
+      "name": "Business Silmy",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_3",
+      "name": "Naf xd",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_4",
+      "name": "Contact squibbleflux",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_5",
+      "name": "Rayan",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p1_6",
+      "name": "Quiet Pond",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_0",
+      "name": "Frame tv",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_1",
+      "name": "Portese",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_2",
+      "name": "Life.e.pera",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_3",
+      "name": "Mahit88",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_4",
+      "name": "Naf.2025",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_5",
+      "name": "Void Creative Studio",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p2_6",
+      "name": "Frame.yt.980",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_0",
+      "name": "Blader Codes",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_1",
+      "name": "Naf 2030",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_2",
+      "name": "Nubkt01",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_3",
+      "name": "Orange Is Orange",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_4",
+      "name": "Eco Animal Health",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_5",
+      "name": "Md rashed ali",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p3_6",
+      "name": "Frame.yt.3000",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_0",
+      "name": "Yeasinhasan551",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_1",
+      "name": "Naf Ac Fan",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_2",
+      "name": "Squibble Flux",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_3",
+      "name": "Frame yt 3000",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_4",
+      "name": "Naf Frame TV",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_5",
+      "name": "Coldfiles YT TG",
+      "email": "",
+      "note": ""
+    },
+    {
+      "id": "p5_6",
+      "name": "Naamnei 91",
+      "email": "",
+      "note": ""
+    }
+  ],
+  "rows": [
+    {
+      "id": "r0",
+      "label": "Taskbar",
+      "title": "",
+      "partCount": 7,
+      "category": "video",
+      "notes": "",
+      "accent": 0,
+      "collapsed": false,
+      "completed": false,
+      "anim": 0,
+      "slots": [
+        {
+          "id": "mxk4irto-924140",
+          "profileId": "p0_0",
+          "part": 1,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-c19bps",
+          "profileId": "p0_1",
+          "part": 2,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-6yvmh3",
+          "profileId": "p0_2",
+          "part": 3,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-6nvo5g",
+          "profileId": "p0_3",
+          "part": 4,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-2n800d",
+          "profileId": "p0_4",
+          "part": 5,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-y6p4zj",
+          "profileId": "p0_5",
+          "part": null,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-o4tc4z",
+          "profileId": "p0_6",
+          "part": null,
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "label": "Group 2",
+      "title": "",
+      "partCount": 7,
+      "category": "video",
+      "notes": "",
+      "accent": 1,
+      "collapsed": false,
+      "completed": false,
+      "anim": 3,
+      "slots": [
+        {
+          "id": "mxk4irto-x5tg5w",
+          "profileId": "p1_0",
+          "part": 1,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-bif682",
+          "profileId": "p1_1",
+          "part": 2,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-13y1ba",
+          "profileId": "p1_2",
+          "part": 3,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-dxl3id",
+          "profileId": "p1_3",
+          "part": 4,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-z6y9k7",
+          "profileId": "p1_4",
+          "part": 5,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-y6ije5",
+          "profileId": "p1_5",
+          "part": null,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-tx4yxm",
+          "profileId": "p1_6",
+          "part": null,
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "Group 3",
+      "title": "",
+      "partCount": 7,
+      "category": "video",
+      "notes": "",
+      "accent": 2,
+      "collapsed": false,
+      "completed": false,
+      "anim": 2,
+      "slots": [
+        {
+          "id": "mxk4irto-jvge7v",
+          "profileId": "p2_0",
+          "part": 1,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-fxfak9",
+          "profileId": "p2_1",
+          "part": 2,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-z6e6x8",
+          "profileId": "p2_2",
+          "part": 3,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-n6zdh7",
+          "profileId": "p2_3",
+          "part": 4,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-nv3q0j",
+          "profileId": "p2_4",
+          "part": 5,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-2ukf5l",
+          "profileId": "p2_5",
+          "part": null,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-2g0213",
+          "profileId": "p2_6",
+          "part": null,
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "Group 4",
+      "title": "",
+      "partCount": 7,
+      "category": "video",
+      "notes": "",
+      "accent": 3,
+      "collapsed": false,
+      "completed": false,
+      "anim": 3,
+      "slots": [
+        {
+          "id": "mxk4irto-2tqtxa",
+          "profileId": "p3_0",
+          "part": 1,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-dfp8p1",
+          "profileId": "p3_1",
+          "part": 2,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-aae0d8",
+          "profileId": "p3_2",
+          "part": 3,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-kh1igz",
+          "profileId": "p3_3",
+          "part": 4,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-d0wkia",
+          "profileId": "p3_4",
+          "part": 5,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-ilp6ur",
+          "profileId": "p3_5",
+          "part": null,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-p7713u",
+          "profileId": "p3_6",
+          "part": null,
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "id": "mxj63cxr-zi8zgt",
+      "label": "Group 5",
+      "title": "",
+      "partCount": 7,
+      "category": "video",
+      "notes": "",
+      "accent": 4,
+      "collapsed": false,
+      "completed": false,
+      "anim": 4,
+      "slots": [
+        {
+          "id": "mxk4irto-se7y3s",
+          "profileId": "p5_0",
+          "part": 1,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-0hzem3",
+          "profileId": "p5_1",
+          "part": 2,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-rnpsiu",
+          "profileId": "p5_2",
+          "part": 3,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-nbrfxp",
+          "profileId": "p5_3",
+          "part": 4,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-lzvdzg",
+          "profileId": "p5_4",
+          "part": 5,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-50hes4",
+          "profileId": "p5_5",
+          "part": null,
+          "status": "idle"
+        },
+        {
+          "id": "mxk4irto-e6aq6d",
+          "profileId": "p5_6",
+          "part": null,
+          "status": "idle"
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "id": "init",
+      "ts": 1797003570426,
+      "type": "system",
+      "text": "Pre-loaded 4 groups and 28 profiles from supplied names."
+    },
+    {
+      "id": "mxj5lslk-unxynu",
+      "ts": 1797003699464,
+      "type": "row",
+      "text": "Taskbar category set to script / brainstorming."
+    },
+    {
+      "id": "mxj5ltiw-uu823b",
+      "ts": 1797003700664,
+      "type": "row",
+      "text": "Taskbar category set to video generation."
+    },
+    {
+      "id": "mxj5swi3-4qmjpq",
+      "ts": 1797004031115,
+      "type": "part",
+      "text": "Abdullah Al Mamun set to part 1 in Group 2."
+    },
+    {
+      "id": "mxj5syea-kt0hte",
+      "ts": 1797004033570,
+      "type": "part",
+      "text": "All Habibi Wallah set to part 2 in Group 2."
+    },
+    {
+      "id": "mxj5t0kq-x51e26",
+      "ts": 1797004036394,
+      "type": "part",
+      "text": "Business Silmy set to part 3 in Group 2."
+    },
+    {
+      "id": "mxj5t3m7-nh455e",
+      "ts": 1797004040335,
+      "type": "part",
+      "text": "Naf xd set to part 4 in Group 2."
+    },
+    {
+      "id": "mxj5t60l-jmlize",
+      "ts": 1797004043445,
+      "type": "part",
+      "text": "Contact squibbleflux set to part 5 in Group 2."
+    },
+    {
+      "id": "mxj61rwi-xzhbsy",
+      "ts": 1797004445058,
+      "type": "part",
+      "text": "Contact squibbleflux set to part none in Group 2."
+    },
+    {
+      "id": "mxj61uon-04tw0o",
+      "ts": 1797004448663,
+      "type": "part",
+      "text": "Contact squibbleflux set to part 5 in Group 2."
+    },
+    {
+      "id": "mxj63cxr-0qx2dn",
+      "ts": 1797004518975,
+      "type": "row",
+      "text": "Group 05 added."
+    },
+    {
+      "id": "mxj64kw2-u9bl8g",
+      "ts": 1797004575938,
+      "type": "row",
+      "text": "Group label changed to \"Grou 5\"."
+    },
+    {
+      "id": "mxj64nkj-3wmpr2",
+      "ts": 1797004579411,
+      "type": "row",
+      "text": "Group label changed to \"Group 5\"."
+    },
+    {
+      "id": "mxj65lhf-s7t8hx",
+      "ts": 1797004623363,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj66ime-w873kc",
+      "ts": 1797004666310,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj66jhs-e69s1l",
+      "ts": 1797004667440,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj66jtq-uxe6o5",
+      "ts": 1797004667870,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj66k7h-cmrouk",
+      "ts": 1797004668365,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj66kjk-i4iwid",
+      "ts": 1797004668800,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj79c97-xgwk9p",
+      "ts": 1797006477643,
+      "type": "part",
+      "text": "Nafiw05 set to part 1 in Taskbar."
+    },
+    {
+      "id": "mxj79elf-wtte4i",
+      "ts": 1797006480675,
+      "type": "part",
+      "text": "Mdyeasinhasan88 set to part 2 in Taskbar."
+    },
+    {
+      "id": "mxj79ir1-nrna3u",
+      "ts": 1797006486061,
+      "type": "part",
+      "text": "Nafiwill set to part 3 in Taskbar."
+    },
+    {
+      "id": "mxj79klp-x08o5z",
+      "ts": 1797006488461,
+      "type": "part",
+      "text": "Nafiwyeasin2025 set to part 4 in Taskbar."
+    },
+    {
+      "id": "mxj79omp-56vt3u",
+      "ts": 1797006493681,
+      "type": "part",
+      "text": "Mahithossain99 set to part 5 in Taskbar."
+    },
+    {
+      "id": "mxj79qr8-mvmixu",
+      "ts": 1797006496436,
+      "type": "part",
+      "text": "Mdrashedali2011 set to part 6 in Taskbar."
+    },
+    {
+      "id": "mxj79sq2-5vw1x3",
+      "ts": 1797006498986,
+      "type": "part",
+      "text": "Naf.fan.ac set to part 7 in Taskbar."
+    },
+    {
+      "id": "mxj79xd0-w79v0i",
+      "ts": 1797006504996,
+      "type": "part",
+      "text": "Mdrashedali2011 set to part none in Taskbar."
+    },
+    {
+      "id": "mxj79yl6-p8r0y2",
+      "ts": 1797006506586,
+      "type": "part",
+      "text": "Naf.fan.ac set to part none in Taskbar."
+    },
+    {
+      "id": "mxj7aor5-phm2vo",
+      "ts": 1797006540497,
+      "type": "row",
+      "text": "Taskbar category set to script / brainstorming."
+    },
+    {
+      "id": "mxj7aqm8-07vd39",
+      "ts": 1797006542912,
+      "type": "row",
+      "text": "Taskbar category set to video generation."
+    },
+    {
+      "id": "mxj7aswb-etwqat",
+      "ts": 1797006545867,
+      "type": "part",
+      "text": "Taskbar part count changed to 6."
+    },
+    {
+      "id": "mxj7atk7-m3bkwp",
+      "ts": 1797006546727,
+      "type": "part",
+      "text": "Taskbar part count changed to 7."
+    },
+    {
+      "id": "mxj7bewf-kgklad",
+      "ts": 1797006574383,
+      "type": "part",
+      "text": "Naf.2025 set to part 5 in Group 3."
+    },
+    {
+      "id": "mxj7ca42-yft8kx",
+      "ts": 1797006614834,
+      "type": "row",
+      "text": "Group 06 added."
+    },
+    {
+      "id": "mxj7ccw2-54agxx",
+      "ts": 1797006618434,
+      "type": "row",
+      "text": "Group 06 deleted."
+    },
+    {
+      "id": "mxj7cer1-nhyuu8",
+      "ts": 1797006620845,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj7df26-t3dwdz",
+      "ts": 1797006667902,
+      "type": "part",
+      "text": "Frame tv set to part 1 in Group 3."
+    },
+    {
+      "id": "mxj7di81-gf00v7",
+      "ts": 1797006672001,
+      "type": "part",
+      "text": "Portese set to part 2 in Group 3."
+    },
+    {
+      "id": "mxj7dk2p-ly9i0s",
+      "ts": 1797006674401,
+      "type": "part",
+      "text": "Life.e.pera set to part 3 in Group 3."
+    },
+    {
+      "id": "mxj7dm8d-7911fe",
+      "ts": 1797006677197,
+      "type": "part",
+      "text": "Mahit88 set to part 4 in Group 3."
+    },
+    {
+      "id": "mxj7dpcv-pf76yq",
+      "ts": 1797006681247,
+      "type": "part",
+      "text": "Blader Codes set to part 1 in Group 4."
+    },
+    {
+      "id": "mxj7dqwk-mlpkxt",
+      "ts": 1797006683252,
+      "type": "part",
+      "text": "Naf 2030 set to part 2 in Group 4."
+    },
+    {
+      "id": "mxj7dsic-z236qr",
+      "ts": 1797006685332,
+      "type": "part",
+      "text": "Nubkt01 set to part 3 in Group 4."
+    },
+    {
+      "id": "mxj7du80-e6l80w",
+      "ts": 1797006687552,
+      "type": "part",
+      "text": "Orange Is Orange set to part 4 in Group 4."
+    },
+    {
+      "id": "mxj7dvn9-lx6ap2",
+      "ts": 1797006689397,
+      "type": "part",
+      "text": "Eco Animal Health set to part 5 in Group 4."
+    },
+    {
+      "id": "mxj7e4ey-t6h3pd",
+      "ts": 1797006700762,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj7gxns-4qz4k8",
+      "ts": 1797006831976,
+      "type": "status",
+      "text": "Naf.fan.ac → Working in Taskbar."
+    },
+    {
+      "id": "mxj7gxuw-ebefzn",
+      "ts": 1797006832232,
+      "type": "video",
+      "text": "Taskbar \"Untitled\" marked complete."
+    },
+    {
+      "id": "mxj7gzn6-yh0s8a",
+      "ts": 1797006834546,
+      "type": "video",
+      "text": "Taskbar reopened for work."
+    },
+    {
+      "id": "mxj7h1ad-odd1ph",
+      "ts": 1797006836677,
+      "type": "status",
+      "text": "Naf.fan.ac → Idle in Taskbar."
+    },
+    {
+      "id": "mxj7h7to-dgnd7h",
+      "ts": 1797006845148,
+      "type": "video",
+      "text": "Taskbar \"Untitled\" marked complete."
+    },
+    {
+      "id": "mxj7h91y-x0mi1y",
+      "ts": 1797006846742,
+      "type": "video",
+      "text": "Taskbar reopened for work."
+    },
+    {
+      "id": "mxj7htza-to252i",
+      "ts": 1797006873862,
+      "type": "video",
+      "text": "Taskbar \"Untitled\" marked complete."
+    },
+    {
+      "id": "mxj7hynx-s3o7lj",
+      "ts": 1797006879933,
+      "type": "video",
+      "text": "Taskbar reopened for work."
+    },
+    {
+      "id": "mxj7lvts-ain4vx",
+      "ts": 1797007062880,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj7ndxv-zzd9c9",
+      "ts": 1797007133011,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "mxj838gq-iava57",
+      "ts": 1797007872410,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj83b05-f0qbdd",
+      "ts": 1797007875701,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88783-h7qo78",
+      "ts": 1797008104083,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj888e3-69fikw",
+      "ts": 1797008105595,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj889da-4e83b7",
+      "ts": 1797008106862,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj889y0-myamjw",
+      "ts": 1797008107608,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88any-wfzf1n",
+      "ts": 1797008108542,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88bi8-ehm4pt",
+      "ts": 1797008109632,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88ca5-kq8luv",
+      "ts": 1797008110637,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj88cvj-bnmmqp",
+      "ts": 1797008111407,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88fg7-ed17nx",
+      "ts": 1797008114743,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj88gdy-c7fzrx",
+      "ts": 1797008115958,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj88gts-f5xrn8",
+      "ts": 1797008116528,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj88hba-83oo12",
+      "ts": 1797008117158,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj8aqdq-9mdpht",
+      "ts": 1797008222222,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj8ar6b-kryicb",
+      "ts": 1797008223251,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj8aroj-9t60qq",
+      "ts": 1797008223907,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj8asst-1rqtu9",
+      "ts": 1797008225357,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj8avxu-7amhok",
+      "ts": 1797008229426,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj8awm5-gukj3f",
+      "ts": 1797008230301,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxj8axag-a8zakf",
+      "ts": 1797008231176,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxj8axui-447y5p",
+      "ts": 1797008231898,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3gwc-ieb00o",
+      "ts": 1797049873740,
+      "type": "status",
+      "text": "Group 4 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3hgk-cl7k8i",
+      "ts": 1797049874468,
+      "type": "status",
+      "text": "Group 4 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3jqk-i7jxr2",
+      "ts": 1797049877420,
+      "type": "status",
+      "text": "Group 4 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3law-8lo9dm",
+      "ts": 1797049879448,
+      "type": "status",
+      "text": "Group 4 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3oz6-nvv6de",
+      "ts": 1797049884210,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3pyz-ilp7uv",
+      "ts": 1797049885499,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3uqn-fulbtb",
+      "ts": 1797049891679,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3vwz-d6btq9",
+      "ts": 1797049893203,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3wsk-m07aiu",
+      "ts": 1797049894340,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3ycp-9aaqj7",
+      "ts": 1797049896361,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjx3yrz-gwvfss",
+      "ts": 1797049896911,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx3zd1-2cay3e",
+      "ts": 1797049897669,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjx409v-rd4z6o",
+      "ts": 1797049898851,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxtmsm-4hl4v3",
+      "ts": 1797051094438,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxtnf5-qo48tg",
+      "ts": 1797051095249,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxtqit-t73vb6",
+      "ts": 1797051099269,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxtrfu-nr5tll",
+      "ts": 1797051100458,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxttze-81bfdv",
+      "ts": 1797051103754,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxtycq-mtrhny",
+      "ts": 1797051109418,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxtyt6-r3yoor",
+      "ts": 1797051110010,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxu0l6-a78y8h",
+      "ts": 1797051112314,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxu96i-i30t8g",
+      "ts": 1797051123450,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxu9w1-4e34uv",
+      "ts": 1797051124369,
+      "type": "status",
+      "text": "Group 4 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxynys-j1vl2u",
+      "ts": 1797051329236,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxyo89-tp5uyp",
+      "ts": 1797051329577,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxyp5b-teygwi",
+      "ts": 1797051330767,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxypnx-nodamx",
+      "ts": 1797051331437,
+      "type": "status",
+      "text": "Group 4 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxyu8r-fues7y",
+      "ts": 1797051337371,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxyv27-e99af2",
+      "ts": 1797051338431,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxywet-0dpiey",
+      "ts": 1797051340181,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxyya1-qm5vp2",
+      "ts": 1797051342601,
+      "type": "status",
+      "text": "Group 3 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxzcpz-v30q1p",
+      "ts": 1797051361319,
+      "type": "status",
+      "text": "Group 4 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxzga9-jmxbqk",
+      "ts": 1797051365937,
+      "type": "status",
+      "text": "Group 5 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxzi3f-ef0tar",
+      "ts": 1797051368283,
+      "type": "status",
+      "text": "Group 5 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxzihk-tdlzox",
+      "ts": 1797051368792,
+      "type": "status",
+      "text": "Group 4 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxzivg-s8ytwy",
+      "ts": 1797051369292,
+      "type": "status",
+      "text": "Group 3 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxzjdp-rgdgt9",
+      "ts": 1797051369949,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjxzl7s-0s8llb",
+      "ts": 1797051372328,
+      "type": "status",
+      "text": "Group 2 batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxjxzyun-t2japy",
+      "ts": 1797051389999,
+      "type": "status",
+      "text": "Group 2 batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxjy3da0-tnm8po",
+      "ts": 1797051548664,
+      "type": "part",
+      "text": "Yeasinhasan551 set to part 1 in Group 5."
+    },
+    {
+      "id": "mxjy3frs-lyo073",
+      "ts": 1797051551896,
+      "type": "part",
+      "text": "Naf Ac Fan set to part 2 in Group 5."
+    },
+    {
+      "id": "mxjy3hfq-jyhqfv",
+      "ts": 1797051554054,
+      "type": "part",
+      "text": "Squibble Flux set to part 4 in Group 5."
+    },
+    {
+      "id": "mxjy3jcw-j6g4s9",
+      "ts": 1797051556544,
+      "type": "part",
+      "text": "Squibble Flux set to part 3 in Group 5."
+    },
+    {
+      "id": "mxjy3l52-z5ix2l",
+      "ts": 1797051558854,
+      "type": "part",
+      "text": "Frame yt 3000 set to part 4 in Group 5."
+    },
+    {
+      "id": "mxjy3n5g-v8px6y",
+      "ts": 1797051561460,
+      "type": "part",
+      "text": "Naf Frame TV set to part 5 in Group 5."
+    },
+    {
+      "id": "mxk12on2-byr4hf",
+      "ts": 1797056555582,
+      "type": "save",
+      "text": "Manual save — state written."
+    },
+    {
+      "id": "dmxk2prggcze3c",
+      "ts": 1797059311936,
+      "type": "save",
+      "text": "Manual save from dashboard."
+    },
+    {
+      "id": "dmxk37x3iv34yk",
+      "ts": 1797060159054,
+      "type": "save",
+      "text": "Manual save from dashboard."
+    },
+    {
+      "id": "dmxk3bhrbhuvyq",
+      "ts": 1797060325799,
+      "type": "save",
+      "text": "Manual save from dashboard."
+    },
+    {
+      "id": "mxk4b856-i43qt7",
+      "ts": 1797061992954,
+      "type": "row",
+      "text": "Video title picked from story 19: \"19. Cosmic Web; The Hidden Skeleton of the Universe\" in Taskbar."
+    },
+    {
+      "id": "mxk4bfdq-k53i70",
+      "ts": 1797062002334,
+      "type": "row",
+      "text": "Video title set to \"(blank)\" in Taskbar."
+    },
+    {
+      "id": "mxk4bo2p-v6rfsn",
+      "ts": 1797062013601,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxk4brg6-tsjwda",
+      "ts": 1797062017974,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    },
+    {
+      "id": "mxk4bs3i-2gqe1u",
+      "ts": 1797062018814,
+      "type": "status",
+      "text": "Taskbar batch set to Working (7 slots)."
+    },
+    {
+      "id": "mxk4btda-6li8tm",
+      "ts": 1797062020462,
+      "type": "status",
+      "text": "Taskbar batch set to Idle (7 slots)."
+    }
+  ],
+  "history": [
+    {
+      "id": "mxj7gxuw-jbgdbe",
+      "ts": 1797006832232,
+      "group": "Taskbar",
+      "title": "Untitled",
+      "parts": 7
+    },
+    {
+      "id": "mxj7h7to-qhi0fg",
+      "ts": 1797006845148,
+      "group": "Taskbar",
+      "title": "Untitled",
+      "parts": 7
+    },
+    {
+      "id": "mxj7htza-vtuwxc",
+      "ts": 1797006873862,
+      "group": "Taskbar",
+      "title": "Untitled",
+      "parts": 7
+    }
+  ],
+  "parts7": true,
+  "g5names": true
+}

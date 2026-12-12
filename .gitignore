@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.tmp
+
+# Local backups / migration copies
+dashboard-state.backup.json
+story-overrides.json.bak-*
+
+# Local runtime logs
+*.log

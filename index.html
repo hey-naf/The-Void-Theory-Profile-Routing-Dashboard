@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile Routing Board</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('profile-board-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) { /* storage blocked */ }
+      var h = location.hostname;
+      if (h && h !== '127.0.0.1' && h !== 'localhost' && h !== '::1') {
+        document.documentElement.classList.add('lan-mode');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sheet">
+    <div class="lan-warning hidden" id="lan-warning"><b>LAN access:</b> anyone on this Wi-Fi can view and change this board. Use only on a trusted network.</div>
+    <header class="masthead">
+      <div class="mast-left">
+        <div class="eyebrow">LOCAL CONTROL BOARD <span class="sep">/</span> 01</div>
+        <div class="title-line">
+          <h1>PROFILE ROUTING</h1>
+          <a class="btn btn-strong nav-btn" href="dashboard.html" title="Progress, charts and completed work">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+            Dashboard
+          </a>
+        </div>
+        <p class="dek">One Gmail per Chrome profile &middot; one row per video &middot; no mixing</p>
+      </div>
+      <div class="mast-right">
+        <div class="icon-tools">
+          <div class="save-chip" id="save-chip"><span class="save-led"></span><span id="save-text">Starting&hellip;</span></div>
+          <button class="icon-tool" data-action="toggle-search" aria-label="Search" title="Search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16 16l5 5"></path></svg>
+          </button>
+          <input id="header-search" class="header-search" type="search" data-view="search" placeholder="Search groups, titles, profiles, Gmail…" aria-label="Search board">
+          <button class="icon-tool" data-action="add-row" aria-label="New group" title="New group">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
+          <div class="filter-wrap">
+            <button class="icon-tool" data-action="toggle-filter" aria-label="Filter" title="Filter groups">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21L14 12V20L10 22V12L3 4Z"></path></svg>
+            </button>
+            <div class="filter-menu hidden" id="filter-menu">
+              <button data-action="set-filter" data-filter="all">All</button>
+              <button data-action="set-filter" data-filter="active">Active</button>
+              <button data-action="set-filter" data-filter="idle">Idle</button>
+              <button data-action="set-filter" data-filter="done">Done</button>
+            </div>
+          </div>
+          <button class="icon-tool" data-action="toggle-theme" aria-label="Switch light or dark mode" title="Light / dark mode">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+          </button>
+          <button class="icon-tool is-on" id="anim-btn" data-action="toggle-anims" aria-label="Turn group animations on or off" title="Animations on">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path>
+              <path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="undo-btn" data-action="undo" disabled title="Nothing to undo">Undo</button>
+          <button class="btn" data-action="save-now" title="Write current state to disk now">Save now</button>
+          <button class="btn" data-action="export" title="Download a JSON backup">Export</button>
+          <button class="btn" data-action="import" title="Load a JSON backup">Import</button>
+          <button class="btn btn-strong" data-action="toggle-pool">Profiles</button>
+          <button class="btn btn-strong" data-action="toggle-logs">Log</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="board"></main>
+
+    <footer class="foot">
+      <span>LOCAL USE ONLY</span>
+      <span>STORAGE: <b id="storage-mode">&mdash;</b></span>
+      <span id="footer-count"></span>
+    </footer>
+  </div>
+
+  <div id="drawer-backdrop" class="backdrop hidden" data-action="close-drawer"></div>
+  <aside id="drawer" class="drawer hidden" aria-live="polite"></aside>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <input id="import-input" type="file" accept=".json,application/json" hidden>
+
+  <script src="vendor/lottie.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

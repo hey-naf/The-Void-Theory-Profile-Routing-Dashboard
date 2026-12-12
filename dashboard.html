@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Profile Routing</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('profile-board-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) { /* storage blocked */ }
+      var h = location.hostname;
+      if (h && h !== '127.0.0.1' && h !== 'localhost' && h !== '::1') {
+        document.documentElement.classList.add('lan-mode');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="sheet">
+    <div class="lan-warning hidden" id="lan-warning"><b>LAN access:</b> anyone on this Wi-Fi can view and change this board. Use only on a trusted network.</div>
+    <header class="masthead">
+      <div class="mast-left">
+        <div class="eyebrow">LOCAL CONTROL BOARD <span class="sep">/</span> 02</div>
+        <div class="title-line">
+          <h1>DASHBOARD</h1>
+          <a class="btn btn-strong nav-btn" href="index.html" title="Back to the routing board">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+            Home
+          </a>
+        </div>
+        <p class="dek">Progress, activity and completed work — read from the same local state file.</p>
+      </div>
+      <div class="mast-right dash-mast-right">
+        <div class="save-chip is-file" id="dash-chip"><span class="save-led"></span><span id="dash-text">Loading&hellip;</span></div>
+        <div class="btn-row">
+          <button class="btn" id="dash-undo" data-dash-action="undo" disabled title="Undo the last dashboard-side change">Undo</button>
+          <button class="btn" data-dash-action="save-now" title="Write current state to disk now">Save now</button>
+          <button class="btn" data-dash-action="export" title="Download a JSON backup">Export</button>
+          <button class="btn" data-dash-action="import" title="Load a JSON backup">Import</button>
+          <button class="btn btn-strong" data-dash-action="profiles" title="View Chrome profiles">Profiles</button>
+          <button class="btn btn-strong" data-dash-action="logs" title="View activity log">Log</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="dash" class="dash"></main>
+
+    <footer class="foot">
+      <span>LOCAL USE ONLY</span>
+      <span>STORAGE: <b id="dash-storage">&mdash;</b></span>
+      <span id="dash-updated">&mdash;</span>
+    </footer>
+  </div>
+
+  <div id="dash-drawer-backdrop" class="backdrop hidden" data-dash-action="close-drawer"></div>
+  <aside id="dash-drawer" class="drawer hidden" aria-live="polite"></aside>
+  <div id="dash-toasts" class="toasts" aria-live="polite"></div>
+  <input id="dash-import-input" type="file" accept=".json,application/json" hidden>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
