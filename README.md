@@ -227,9 +227,6 @@ overrides and later folder stages still win; board matching only lifts a story
 that would otherwise be below stage 06. The Dashboard polls the state file every
 10 seconds, so title changes on the home page appear automatically.
 
-Stage 06 rows show a small soft green pulsing dot inside the stage badge. The
-pulse is slow and respects `prefers-reduced-motion`.
-
 **Rescan** forces an immediate folder scan. The Dashboard also polls
 `/api/stories` every 10 seconds and re-renders only when the signature changes
 (number, title, folder, stage, or override).
@@ -546,7 +543,6 @@ After changing the board:
 12. Type `cosmic` in a Video title box; pick story 19 with ↓ then Enter.
 13. Confirm Dashboard panes read Completed 13 and Work in progress 14.
 14. Confirm Completed is `13 → 01` and Work in progress is `14 → 27`.
-15. Put a story title in a home group; wait 10 seconds; that story shows 06 with
-    a pulsing green dot.
+15. Put a story title in a home group; wait 10 seconds; that story shows 06.
 16. Remove the title from the home group; wait 10 seconds; the story returns to
     its folder-detected stage.

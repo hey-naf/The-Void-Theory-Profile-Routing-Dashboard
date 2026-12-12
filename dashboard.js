@@ -349,7 +349,6 @@
         '<div class="story-top">' +
           '<span class="story-title" title="' + esc(s.folder) + '">' + esc(s.title) + '</span>' +
           '<span class="story-stage stage-badge stage-badge-' + s.stage + '">' +
-            (s.stage === 6 ? '<span class="stage-signal" aria-hidden="true"></span>' : '') +
             pad2(s.stage) + ' ' + esc(s.stageName) + '</span>' +
         '</div>' +
         '<div class="story-sub">' + stageMeter(s.stage) + '<span>' + meta + '</span></div>' +
