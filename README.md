@@ -228,7 +228,8 @@ Stage `06 Video’s Generating` has no folder-file signal. It is driven by the
 home page: if a group is marked **Working** and its **Video title** matches a
 story title, that story is shown at stage 06 while on Auto. An idle group with
 the same title does not trigger this. Matching ignores case, accents, and
-punctuation. Manual overrides and later folder stages still win; board matching
+punctuation, and a leading story number such as `17.`. Manual overrides and
+later folder stages still win; board matching
 only lifts a story that would otherwise be below stage 06. When the group is set
 back to Idle or the title is removed, Auto falls back to folder detection, so
 already-rendered chunks can be detected normally. The Dashboard polls the state

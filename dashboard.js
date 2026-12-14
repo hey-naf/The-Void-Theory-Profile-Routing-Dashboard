@@ -114,6 +114,7 @@
 
   function comparableTitle(value) {
     return String(value || '')
+      .replace(/^\s*\d{1,2}\s*(?:[.)]\s*|\s+)/, '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
