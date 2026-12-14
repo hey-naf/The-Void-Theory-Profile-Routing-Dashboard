@@ -165,9 +165,10 @@ pages read the same data. The browser copy is a fallback, not the primary store.
 - **Save now / Export / Import** operate on the full state.
 - **Undo** uses serialized state snapshots; `Ctrl/Cmd+Z` also works outside inputs.
 - **Search / Filter** filter visible groups.
-- **Launch group** appears only on the first five groups. It opens the first six
-  assigned Chrome profiles in one click; the seventh stays manual. It does not
-  pass a URL, so Chrome uses each profile’s own startup behaviour.
+- **Launch group** appears only on the first five groups. It opens only the
+  assigned Chrome profiles that have a part/chapter number; profiles without a
+  part are skipped. It does not pass a URL, so Chrome uses each profile’s own
+  startup behaviour.
 - **Theme** toggles `html.dark` and stores `profile-board-theme`.
 
 ### Video title suggestions
@@ -464,7 +465,7 @@ project folder. It is intentionally small and dependency-free.
 | `POST` | `/api/state` | Validate and atomically replace board state. |
 | `GET` | `/api/stories` | Scan story folders and return stages/overrides. |
 | `POST` | `/api/story-stage` | Set `{ id, stage }`; `stage: null` clears override. |
-| `POST` | `/api/launch-group` | Launch first six Chrome profiles for `{ id }`; loopback only. |
+| `POST` | `/api/launch-group` | Launch Chrome profiles assigned a part for `{ id }`; loopback only. |
 
 ### Behaviour
 
@@ -472,8 +473,9 @@ project folder. It is intentionally small and dependency-free.
 - POST bodies are capped at 5 MB.
 - State saves require `profiles`, `rows`, and `logs` arrays.
 - Story overrides are written atomically to `story-overrides.json`.
-- `/api/launch-group` accepts requests only from loopback, validates Chrome
-  profile directory names, launches with no URL, and skips unmapped profiles.
+- `/api/launch-group` accepts requests only from loopback, launches only slots
+  with an assigned part number, validates Chrome profile directory names,
+  launches with no URL, and skips unmapped profiles.
 - `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` are sent.
 - The server binds `0.0.0.0` and prints Local + LAN URLs.
 - The LAN interface has no authentication. Use only on trusted networks.
@@ -593,8 +595,9 @@ After changing the board:
 16. Set that group back to Idle or remove the title; wait 10 seconds; the story
     returns to its folder-detected stage.
 17. Confirm launch buttons appear only on the first five groups.
-18. Click one launch button with those Chrome profiles closed; six windows open
-    with no URL passed, and the seventh profile stays manual.
+18. Click one launch button with those Chrome profiles closed; only profiles
+    with a part number open, with no URL passed, and part-less profiles stay
+    manual.
 19. Add a root thumbnail to a story whose earlier stages are incomplete; box 11
     fills but Auto stays on the last confirmed stage.
 20. Hover filled and blank meter boxes; each explains its stage and why it is

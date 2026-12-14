@@ -235,8 +235,16 @@ def group_launch_plan(data, group_id, limit=LAUNCH_LIMIT):
 
     targets = []
     skipped = []
-    for slot in (row.get("slots") or [])[:limit]:
+    for slot in (row.get("slots") or []):
+        if len(targets) >= limit:
+            break
         if not isinstance(slot, dict):
+            continue
+        try:
+            part = int(slot.get("part"))
+        except (TypeError, ValueError):
+            continue
+        if part < 1:
             continue
         pid = str(slot.get("profileId") or "")
         profile = profiles.get(pid)
