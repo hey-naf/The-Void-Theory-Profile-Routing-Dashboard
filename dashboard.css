@@ -28,7 +28,7 @@
 .story-note { margin-top: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .05em; color: var(--muted); }
 .story-refresh { margin-top: 2px; }
 
-.story-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.story-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
 .story-pane { min-width: 0; border: 1px solid var(--rule); background: var(--paper-2); }
 .pane-head {
   display: flex; justify-content: space-between; align-items: center;
