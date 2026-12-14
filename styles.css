@@ -232,19 +232,20 @@ html.lan-mode #lan-warning { display: block !important; }
   box-shadow: var(--shadow);
 }
 
-/* Working: a slim highlight travels along the group's own accent edge. */
+/* Working: a slim highlight travels along the group's own accent edge.
+   Two staggered passes make the hand-off seamless without leaving the row. */
 .row-card.is-working { position: relative; }
+.row-card.is-working::before,
 .row-card.is-working::after {
-  content: ''; position: absolute; top: -3px; left: 0; right: 0;
-  height: 3px; pointer-events: none;
-  background-image: linear-gradient(90deg, var(--surface) 0 28%, transparent 28% 100%);
-  background-size: 100% 100%;
-  background-repeat: repeat-x;
+  content: ''; position: absolute; top: -3px; left: 0;
+  width: 28%; height: 3px; background: var(--surface);
   animation: work-sweep 2.4s linear infinite;
+  pointer-events: none;
 }
+.row-card.is-working::before { animation-delay: -1.728s; }
 @keyframes work-sweep {
-  from { background-position: 0 0; }
-  to { background-position: -100% 0; }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(257%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .row-card.is-working::after { animation: none; display: none; }
