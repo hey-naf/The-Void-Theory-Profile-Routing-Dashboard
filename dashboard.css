@@ -78,10 +78,10 @@
   --stage-color: #C87BA8; --stage-bg: #F6EAF1; --stage-line: #DDBBD2; --stage-fg: #7D4A6C;
 }
 .story-row.stage-5 {
-  --stage-color: #9CB77F; --stage-bg: #EFF4E7; --stage-line: #CFDDBF; --stage-fg: #5C7440;
+  --stage-color: #E28B3A; --stage-bg: #FFF2E2; --stage-line: #F0C99C; --stage-fg: #8A4E16;
 }
 .story-row.stage-6 {
-  --stage-color: #7FA96C; --stage-bg: #EAF2E4; --stage-line: #C3D8B5; --stage-fg: #4B6C3B;
+  --stage-color: #D9A400; --stage-bg: #FFF7D6; --stage-line: #E8D08A; --stage-fg: #7A5B00;
 }
 .story-row.stage-7 {
   --stage-color: #5A8F63; --stage-bg: #E7F1E7; --stage-line: #B9D8BA; --stage-fg: #356C43;
@@ -110,10 +110,10 @@ html.dark .story-row.stage-4 {
   --stage-color: #D391C0; --stage-bg: #352B36; --stage-line: #614D62; --stage-fg: #EBC3E1;
 }
 html.dark .story-row.stage-5 {
-  --stage-color: #B4C994; --stage-bg: #303927; --stage-line: #596A49; --stage-fg: #DEECC7;
+  --stage-color: #F0A85C; --stage-bg: #3A2E21; --stage-line: #6A5138; --stage-fg: #FFD2A6;
 }
 html.dark .story-row.stage-6 {
-  --stage-color: #98BE7E; --stage-bg: #2B3827; --stage-line: #4F6441; --stage-fg: #CFE3B6;
+  --stage-color: #E8C24A; --stage-bg: #38331F; --stage-line: #6A5C34; --stage-fg: #F6E3A0;
 }
 html.dark .story-row.stage-7 {
   --stage-color: #7FB88B; --stage-bg: #26382B; --stage-line: #46654E; --stage-fg: #C0E2C7;
