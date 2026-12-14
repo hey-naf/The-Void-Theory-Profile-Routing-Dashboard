@@ -233,19 +233,20 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 
 /* Working: a slim highlight travels along the group's own accent edge.
-   Two staggered passes make the hand-off seamless without leaving the row. */
+   The pattern repeats once per row width, so the wrap is seamless.
+   app.js sets --sweep-px to the measured row width. */
 .row-card.is-working { position: relative; }
-.row-card.is-working::before,
 .row-card.is-working::after {
-  content: ''; position: absolute; top: -3px; left: 0;
-  width: 28%; height: 3px; background: var(--surface);
+  content: ''; position: absolute; top: -3px; left: 0; right: 0;
+  height: 3px; pointer-events: none;
+  background-image: linear-gradient(90deg, var(--surface) 0 28%, transparent 28% 100%);
+  background-size: var(--sweep-px, 100%) 100%;
+  background-repeat: repeat-x;
   animation: work-sweep 2.4s linear infinite;
-  pointer-events: none;
 }
-.row-card.is-working::before { animation-delay: -1.728s; }
 @keyframes work-sweep {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(257%); }
+  from { background-position-x: calc(-1 * var(--sweep-px, 100%)); }
+  to { background-position-x: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .row-card.is-working::after { animation: none; display: none; }

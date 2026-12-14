@@ -918,6 +918,14 @@
       ? rows.map(rowHTML).join('')
       : '<div class="empty-board">No groups match this view.<br>Change the filter or search, or add a group.</div>';
     mountRailAnims();
+    syncSweepWidths();
+  }
+
+  function syncSweepWidths() {
+    document.querySelectorAll('.row-card.is-working').forEach(function (el) {
+      var w = Math.max(1, Math.round(el.getBoundingClientRect().width));
+      el.style.setProperty('--sweep-px', w + 'px');
+    });
   }
 
   /* ---------------- rail animations ---------------- */
@@ -1670,6 +1678,7 @@
   });
 
   loadStorySuggestions();
+  window.addEventListener('resize', syncSweepWidths);
 
   Promise.all([loadState(), loadAnimManifest()]).then(function () {
     renderAnimButton();
