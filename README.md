@@ -222,6 +222,13 @@ The header shows the completed count, in-progress count, and average
 progression. Each row shows the story number, title, numbered stage badge,
 10-segment meter, stage percentage, and an Auto/stage dropdown.
 
+On Auto, the 10 meter boxes are an evidence map, not a simple fill-up-to badge:
+each box is filled only when that stage has a positive signal. Blank means no
+evidence was found for that stage, so a story can show stage 09 while boxes
+06–08 stay blank. Stage 06 uses the home-page Working state; stage 10 is manual
+only. Manual overrides keep the older fill-through behaviour up to the chosen
+stage.
+
 ### Board-driven stage 06
 
 Stage `06 Video’s Generating` has no folder-file signal. It is driven by the

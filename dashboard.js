@@ -330,10 +330,33 @@
     return '<section class="dash-card"><h2>' + title + '</h2>' + body + '</section>';
   }
 
-  function stageMeter(stage) {
+  function stageEvidence(s, n) {
+    if (!s) return false;
+    if (s.overrideStage != null) return n <= s.overrideStage;
+    var c = s.counts || {};
+    var has = function (key) { return Number(c[key] || 0) > 0; };
+    var any = has('script') || has('audit') || has('chunks') || has('voiceovers') ||
+      has('parts') || has('finalVideo') || has('thumbnails') || !!s.boardWorking;
+    switch (n) {
+      case 1: return any;
+      case 2: return has('script');
+      case 3: return has('audit');
+      case 4: return has('chunks');
+      case 5: return has('voiceovers') && has('chunks') &&
+        Number(c.voiceovers || 0) >= Number(c.chunks || 0);
+      case 6: return !!s.boardWorking;
+      case 7: return has('parts');
+      case 8: return has('finalVideo');
+      case 9: return has('thumbnails') || has('images');
+      case 10: return false;
+    }
+    return false;
+  }
+
+  function stageMeter(s) {
     var out = '<span class="stage-meter" aria-hidden="true">';
     for (var i = 1; i <= STAGE_COUNT; i++) {
-      out += '<i' + (i <= stage ? ' class="on"' : '') + '></i>';
+      out += '<i' + (stageEvidence(s, i) ? ' class="on"' : '') + '></i>';
     }
     return out + '</span>';
   }
@@ -360,7 +383,7 @@
           '<span class="story-stage stage-badge stage-badge-' + s.stage + '">' +
             pad2(s.stage) + ' ' + esc(s.stageName) + '</span>' +
         '</div>' +
-        '<div class="story-sub">' + stageMeter(s.stage) + '<span>' + meta + '</span></div>' +
+        '<div class="story-sub">' + stageMeter(s) + '<span>' + meta + '</span></div>' +
       '</div>' +
       '<label class="story-override" title="Manual stage override">' +
         '<span class="sr-only">Stage for story ' + s.number + '</span>' +
