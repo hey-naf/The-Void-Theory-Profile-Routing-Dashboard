@@ -230,16 +230,16 @@ that the step may have been skipped or done outside the tracked signals. A
 thumbnail in the story root still fills box 09, but it does not move Auto to 09
 unless the earlier stages are also confirmed; Auto stays at the last contiguous
 confirmed stage, with a floor of 06 when the matching home group is Working.
-Stage 06 is also filled when rendered or exported output proves video generation
-happened. Stage 10 is manual only. Manual overrides keep the older fill-through
-behaviour up to the chosen stage.
+Stage 06 is filled only from that home-page Working state; rendered or exported
+output does not fill it. Stage 10 is manual only. Manual overrides keep the older
+fill-through behaviour up to the chosen stage.
 
 ### Board-driven stage 06
 
-Stage `06 Video’s Generating` has no direct folder-file signal. It is driven by
-the home page Working state, and it is also inferred as complete from rendered
-or exported output. If a group is marked **Working** and its **Video title**
-matches a story title, that story is shown at stage 06 while on Auto. An idle group with
+Stage `06 Video’s Generating` has no direct folder-file signal. It is driven only
+by the home page Working state. If a group is marked **Working** and its
+**Video title** matches a story title, that story is shown at stage 06 while on
+Auto. An idle group with
 the same title does not trigger this. Matching ignores case, accents, and
 punctuation, and a leading story number such as `17.`. Manual overrides and
 later folder stages still win; board matching
@@ -581,4 +581,5 @@ After changing the board:
     fills but Auto stays on the last confirmed stage.
 20. Hover filled and blank meter boxes; each explains its stage and why it is
     filled or blank.
-21. For a story with rendered chunks, confirm box 06 is filled.
+21. For a story with rendered chunks but no matching Working group, confirm box
+    06 stays blank.

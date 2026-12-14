@@ -358,8 +358,7 @@
       case 4: return has('chunks');
       case 5: return has('voiceovers') && has('chunks') &&
         Number(c.voiceovers || 0) >= Number(c.chunks || 0);
-      case 6: return !!s.boardWorking || has('parts') || has('finalVideo') ||
-        has('thumbnails') || has('images');
+      case 6: return !!s.boardWorking;
       case 7: return has('parts');
       case 8: return has('finalVideo');
       case 9: return has('thumbnails') || has('images');
@@ -377,8 +376,8 @@
         : ' — not filled; manual stage is ' + pad2(s.overrideStage) + '.');
     }
     if (filled) {
-      if (n === 6 && !s.boardWorking) {
-        return label + ' — filled because rendered or exported output proves video generation happened.';
+      if (n === 6) {
+        return label + ' — filled because the matching home group is Working.';
       }
       return label + ' — evidence found.';
     }
@@ -388,7 +387,7 @@
       3: 'No audited script (.docx in a default folder) was found.',
       4: 'No part/chunk script files were found.',
       5: 'No matching voiceover ZIPs for the script chunks were found.',
-      6: 'No active Working group and no rendered or exported output was found.',
+      6: 'No matching home group is marked Working; this stage is confirmed only from the home page.',
       7: 'No rendered part/chunk videos were found.',
       8: 'No final exported video matching the title was found.',
       9: 'No thumbnail image in the story root was found.',
