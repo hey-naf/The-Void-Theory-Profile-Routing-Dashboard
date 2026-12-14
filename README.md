@@ -225,11 +225,15 @@ progression. Each row shows the story number, title, numbered stage badge,
 ### Board-driven stage 06
 
 Stage `06 Video’s Generating` has no folder-file signal. It is driven by the
-home page: if any group’s **Video title** matches a story title, that story is
-shown at stage 06. Matching ignores case, accents, and punctuation. Manual
-overrides and later folder stages still win; board matching only lifts a story
-that would otherwise be below stage 06. The Dashboard polls the state file every
-10 seconds, so title changes on the home page appear automatically.
+home page: if a group is marked **Working** and its **Video title** matches a
+story title, that story is shown at stage 06 while on Auto. An idle group with
+the same title does not trigger this. Matching ignores case, accents, and
+punctuation. Manual overrides and later folder stages still win; board matching
+only lifts a story that would otherwise be below stage 06. When the group is set
+back to Idle or the title is removed, Auto falls back to folder detection, so
+already-rendered chunks can be detected normally. The Dashboard polls the state
+file every 10 seconds, so working/title changes on the home page appear
+automatically.
 
 **Rescan** forces an immediate folder scan. The Dashboard also polls
 `/api/stories` every 10 seconds and re-renders only when the signature changes
@@ -522,7 +526,7 @@ Export a JSON backup from the board or Dashboard. The board also keeps
   appears in its filename. Shorts or alternate cuts without the title do not count.
 - A single part/chunk MP4 auto-marks stage 07, even if more parts are expected.
 - Stage 06 has no folder-file signal; it can be set manually or by a matching
-  home-page Video title.
+  Video title in a home-page group marked Working.
 - Manual overrides follow the story number, not the title.
 - The Dashboard polls every 10 seconds; it is not a websocket/live push.
 - `dashboard-state.backup.json` is a stale manual backup, not a rolling backup.
@@ -545,14 +549,15 @@ After changing the board:
 8. Drag-select several stories in Completed; bulk Apply and bulk Auto work.
 9. Rename a story folder title/number; wait 10 seconds and confirm auto-update.
 10. Open the LAN URL on a phone; the warning banner appears.
-11. Confirm the 10-stage examples: story 15 = 07, story 16 = 05, story 14 = 08
-    (manual over detected 07), story 13 = 10 (manual over detected 09).
+11. Confirm the 10-stage examples: story 13/14/15 = 10 manual, story 16 = 07,
+    story 17 = 05, story 18 = 05.
 12. Type `cosmic` in a Video title box; pick story 19 with ↓ then Enter.
 13. Confirm Dashboard panes read Completed 13 and Work in progress 14.
 14. Confirm Completed is `13 → 01` and Work in progress is `14 → 27`.
-15. Put a story title in a home group; wait 10 seconds; that story shows 06.
-16. Remove the title from the home group; wait 10 seconds; the story returns to
-    its folder-detected stage.
+15. Put a story title in a home group and mark that group Working; wait 10
+    seconds; that story shows 06 on Auto.
+16. Set that group back to Idle or remove the title; wait 10 seconds; the story
+    returns to its folder-detected stage.
 17. Confirm launch buttons appear only on the first five groups.
 18. Click one launch button with those Chrome profiles closed; six windows open
     with no URL passed, and the seventh profile stays manual.

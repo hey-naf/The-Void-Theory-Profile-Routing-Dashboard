@@ -118,14 +118,22 @@
       .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
+  function rowIsWorking(row) {
+    if (!row || row.completed) return false;
+    return (row.slots || []).some(function (slot) {
+      return !!slot && !!slot.profileId && slot.status === 'working';
+    });
+  }
+
   function applyBoardWorkingStage() {
-    var onBoard = Object.create(null);
+    var workingTitles = Object.create(null);
     (state.rows || []).forEach(function (row) {
+      if (!rowIsWorking(row)) return;
       var key = comparableTitle(row.title);
-      if (key) onBoard[key] = true;
+      if (key) workingTitles[key] = true;
     });
     stories.forEach(function (s) {
-      s.boardWorking = !!onBoard[comparableTitle(s.title)];
+      s.boardWorking = !!workingTitles[comparableTitle(s.title)];
       var base = s.overrideStage != null ? s.overrideStage : Number(s.detectedStage || s.stage);
       var next = base;
       if (s.overrideStage == null && s.boardWorking && next < 6) next = 6;
