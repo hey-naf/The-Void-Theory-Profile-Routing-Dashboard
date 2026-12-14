@@ -281,6 +281,8 @@ Checkboxes are hidden by default.
 
 ### Dashboard header actions
 
+- A status chip above the buttons shows `File saved HH:MM:SS AM/PM` after a
+  successful file save, or `Browser saved …` when only localStorage is available.
 - **Undo** — reverses Dashboard-side state changes (import, clear log). It is
   not the board’s undo stack.
 - **Save now** — writes the raw state and adds a log entry.

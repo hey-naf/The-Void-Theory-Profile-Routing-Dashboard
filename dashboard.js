@@ -22,6 +22,8 @@
   var state = null;
   var rawState = null;
   var storageMode = 'browser';
+  var dashSavePhase = 'idle';
+  var dashSavedAt = '';
   var dashUndo = [];
   var drawerMode = null;
   var storySig = null;
@@ -41,6 +43,9 @@
   }
 
   function pad2(n) { return String(n).padStart(2, '0'); }
+  function fmtClock() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
 
   function dateKey(ts) {
     var d = new Date(ts);
@@ -91,7 +96,10 @@
   }
 
   async function saveDashState() {
-    try { localStorage.setItem(KEY, JSON.stringify(rawState)); } catch (e) { /* browser storage blocked */ }
+    var lsOk = true;
+    try { localStorage.setItem(KEY, JSON.stringify(rawState)); } catch (e) { lsOk = false; }
+    dashSavePhase = 'saving';
+    renderSaveChip();
     if (storageMode === 'file') {
       try {
         var res = await fetch(API, {
@@ -100,11 +108,19 @@
           body: JSON.stringify(rawState)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        dashSavePhase = 'saved-file';
+        dashSavedAt = fmtClock();
       } catch (e) {
         storageMode = 'browser';
+        dashSavePhase = lsOk ? 'saved-browser' : 'error';
+        dashSavedAt = fmtClock();
         toast('File write unavailable — kept changes in the browser', 'warn');
       }
+    } else {
+      dashSavePhase = lsOk ? 'saved-browser' : 'error';
+      dashSavedAt = fmtClock();
     }
+    renderSaveChip();
   }
 
   function storySignature() {
@@ -685,6 +701,21 @@
     }
   }
 
+  function renderSaveChip() {
+    var chip = document.getElementById('dash-chip');
+    var txt = document.getElementById('dash-text');
+    if (!chip || !txt) return;
+    var label;
+    if (dashSavePhase === 'saving') label = 'Saving…';
+    else if (dashSavePhase === 'saved-file') label = 'File saved ' + dashSavedAt;
+    else if (dashSavePhase === 'saved-browser') label = 'Browser saved ' + dashSavedAt;
+    else if (dashSavePhase === 'error') label = 'Save failed';
+    else label = storageMode === 'file' ? 'Reading local state file' : 'Reading browser storage';
+    chip.className = 'save-chip' +
+      (dashSavePhase === 'saving' ? ' is-saving' : dashSavePhase === 'saved-file' ? ' is-file' : '');
+    txt.textContent = label;
+  }
+
   function render() {
     var dashEl = document.getElementById('dash');
     var scrolls = [];
@@ -755,9 +786,7 @@
     document.getElementById('dash-storage').textContent =
       storageMode === 'file' ? 'JSON FILE + BROWSER' : 'BROWSER ONLY';
     document.getElementById('dash-updated').textContent = 'READ ' + new Date().toLocaleString();
-    document.getElementById('dash-text').textContent =
-      storageMode === 'file' ? 'Reading local state file' : 'Reading browser storage';
-    document.getElementById('dash-chip').className = 'save-chip' + (storageMode === 'file' ? ' is-file' : '');
+    renderSaveChip();
     var undoBtn = document.getElementById('dash-undo');
     if (undoBtn) undoBtn.disabled = !dashUndo.length;
     renderDrawer();
