@@ -33,8 +33,9 @@ OVERRIDE_LOCK = threading.Lock()
 
 STAGE_NAMES = [
     "Brainstorm Title", "Script Written", "Audited Script", "Script Chunks",
-    "Voiceover’s Generated", "Video’s Generating", "Chunks Rendered",
-    "Video Exported", "Thumbnails Generated", "Uploaded to YouTube",
+    "Voiceover’s Generated", "Lock File Generated", "Video’s Generating",
+    "Chunks Rendered", "Video Exported", "Draft thumbnails Generated",
+    "Thumbnails Finalized", "Uploaded to YouTube",
 ]
 STORY_RE = re.compile(r"^(\d+)\.\s*(.+)$")
 PART_RE = re.compile(r"\b(?:part|chunk)\s*0*(\d+)", re.I)
@@ -100,22 +101,29 @@ def in_default_folder(rel):
 def detect_stage(files, title=""):
     counts = {
         "script": 0, "audit": 0, "chunks": 0, "voiceovers": 0,
-        "audio": 0, "parts": 0, "finalVideo": 0,
+        "audio": 0, "parts": 0, "finalVideo": 0, "lockFiles": 0,
+        "draftThumbnails": 0, "finalThumbnails": 0,
         "thumbnails": 0, "images": 0,
     }
     chunk_numbers = set()
     zip_numbers = set()
     final_videos = 0
     part_videos = 0
-    root_images = 0
     audited_scripts = 0
 
     for name, rel, ext in files:
         lower = name.lower()
+        is_lock = ext in {".md", ".docx"} and in_default_folder(rel) and "lock" in lower
 
-        if ext in IMAGE_EXTS and len(rel.parts) == 1:
-            root_images += 1
+        if ext in IMAGE_EXTS:
+            if len(rel.parts) == 1:
+                counts["finalThumbnails"] += 1
+            elif any(part.lower() == "thumbnails" for part in rel.parts[:-1]):
+                counts["draftThumbnails"] += 1
             continue
+
+        if is_lock:
+            counts["lockFiles"] += 1
 
         if ext == ".md" and PART_RE.search(lower):
             for n in PART_RE.findall(lower):
@@ -125,7 +133,7 @@ def detect_stage(files, title=""):
             for n in PART_RE.findall(lower):
                 zip_numbers.add(int(n))
 
-        if ext in SCRIPT_EXTS and not IGNORE_RE.search(lower):
+        if ext in SCRIPT_EXTS and not IGNORE_RE.search(lower) and not is_lock:
             counts["script"] += 1
             if ext == ".docx" and in_default_folder(rel):
                 audited_scripts += 1
@@ -144,15 +152,19 @@ def detect_stage(files, title=""):
     counts["parts"] = part_videos
     counts["finalVideo"] = final_videos
     counts["audit"] = audited_scripts
-    counts["thumbnails"] = root_images
-    counts["images"] = root_images  # Backward-compatible alias for older notes.
+    counts["thumbnails"] = counts["finalThumbnails"]
+    counts["images"] = counts["finalThumbnails"]
 
-    if root_images > 0:
-        stage = 9
+    if counts["finalThumbnails"] > 0:
+        stage = 11
+    elif counts["draftThumbnails"] > 0:
+        stage = 10
     elif final_videos > 0:
-        stage = 8
+        stage = 9
     elif part_videos > 0:
-        stage = 7
+        stage = 8
+    elif counts["lockFiles"] > 0:
+        stage = 6
     elif chunk_numbers and len(zip_numbers) == len(chunk_numbers) and chunk_numbers.issubset(zip_numbers):
         stage = 5
     elif chunk_numbers:
@@ -163,7 +175,7 @@ def detect_stage(files, title=""):
         stage = 2
     else:
         stage = 1
-    # Stage 6 is intentionally manual-only; no filename signal selects it.
+    # Stage 07 has no direct file signal; stage 12 is manual-only.
     return stage, counts
 
 

@@ -40,7 +40,7 @@ use the arrow keys and Enter to pick one:
 ![Video title suggestions with demo stories](docs/screenshots/02-video-title-suggestions.png)
 
 **Story Pipeline** — Completed on the left, Work in progress on the right,
-with 10-stage badges and manual Auto/stage dropdowns:
+with 12-stage badges and manual Auto/stage dropdowns:
 
 ![Story Pipeline with demo stories](docs/screenshots/03-story-pipeline.png)
 
@@ -213,43 +213,40 @@ the working set has 7.
 
 A two-pane card:
 
-- **Completed** — only stage `10` Uploaded to YouTube, descending by number
+- **Completed** — only stage `12` Uploaded to YouTube, descending by number
   (`13` down to `01`).
-- **Work in progress** — every story in stages `01` through `09`, ascending by
+- **Work in progress** — every story in stages `01` through `11`, ascending by
   number (`14` down to `27`).
 
 The header shows the completed count, in-progress count, and average
 progression. Each row shows the story number, title, numbered stage badge,
-10-segment meter, stage percentage, and an Auto/stage dropdown.
+12-segment meter, stage percentage, and an Auto/stage dropdown.
 
-On Auto, the 10 meter boxes are an evidence map, not a simple fill-up-to badge:
+On Auto, the 12 meter boxes are an evidence map, not a simple fill-up-to badge:
 each box is filled only when that stage has a positive signal. Blank means no
 evidence was found for that stage. Hover any box for a tooltip naming the stage
 and explaining why it is filled or blank; blank boxes with later evidence say
-that the step may have been skipped or done outside the tracked signals. A
-thumbnail in the story root still fills box 09, but it does not move Auto to 09
-unless the earlier stages are also confirmed; Auto stays at the last contiguous
-confirmed stage, with a floor of 06 when the matching home group is Working.
-Stage 06 is filled from that home-page Working state, or inferred from rendered
-chunks / exported video. A thumbnail alone does not fill it. Stage 10 is manual
-only. Manual overrides keep the older fill-through behaviour up to the chosen
-stage.
+that the step may have been skipped or done outside the tracked signals. Draft
+thumbnails fill box 10; finalized root thumbnails fill box 11. Neither moves Auto
+past earlier gaps; Auto stays at the last contiguous confirmed stage, with a
+floor of 07 when the matching home group is Working. Stage 07 is filled from the
+home-page Working state or inferred from rendered/exported output. Stage 12 is
+manual only. Manual overrides keep the older fill-through behaviour up to the
+chosen stage.
 
-### Board-driven stage 06
+### Board-driven stage 07
 
-Stage `06 Video’s Generating` has no direct folder-file signal. It is driven by
+Stage `07 Video’s Generating` has no direct folder-file signal. It is driven by
 the home page Working state, and its evidence box is also filled when rendered
 chunks or an exported video prove generation happened. A thumbnail alone does
 not fill it. If a group is marked **Working** and its **Video title** matches a
-story title, that story is shown at stage 06 while on Auto. An idle group with
-the same title does not trigger the Auto stage. Matching ignores case, accents, and
-punctuation, and a leading story number such as `17.`. Manual overrides and
-later folder stages still win; board matching
-only lifts a story that would otherwise be below stage 06. When the group is set
-back to Idle or the title is removed, Auto falls back to folder detection, so
-already-rendered chunks can be detected normally. The Dashboard polls the state
-file every 10 seconds, so working/title changes on the home page appear
-automatically.
+story title, that story is shown at stage 07 while on Auto. An idle group with
+the same title does not trigger the Auto stage. Matching ignores case, accents,
+and punctuation, and a leading story number such as `17.`. Manual overrides and
+later folder stages still win; board matching only lifts a story that would
+otherwise be below stage 07. When the group is set back to Idle or the title is
+removed, Auto falls back to folder detection. The Dashboard polls the state file
+every 10 seconds, so working/title changes on the home page appear automatically.
 
 **Rescan** forces an immediate folder scan. The Dashboard also polls
 `/api/stories` every 10 seconds and re-renders only when the signature changes
@@ -306,7 +303,7 @@ The scanner includes only folders matching `^(\d+)\.\s*(.+)$` with a number of
 1 or more. It excludes `0. Images`, `BACKGROUND MUSIC`, `Plain-Script`,
 `nn. TEMPLATE`, and any other non-numbered folder.
 
-### Ten stages
+### Twelve stages
 
 | # | Name | Meaning |
 |---|---|---|
@@ -315,46 +312,54 @@ The scanner includes only folders matching `^(\d+)\.\s*(.+)$` with a number of
 | 03 | Audited Script | A script `.docx` exists inside a `DEFAULT` subfolder. |
 | 04 | Script Chunks | `Part N` / `Chunk N` markdown scripts exist. |
 | 05 | Voiceover’s Generated | Part ZIP voiceover packages match the chunk set. |
-| 06 | Video’s Generating | **Manual only** — no filename signal selects it. |
-| 07 | Chunks Rendered | A video with "Part"/"Chunk" in its filename exists. |
-| 08 | Video Exported | A non-part video whose filename matches the story title exists. |
-| 09 | Thumbnails Generated | A root-level image exists. Upload is not implied. |
-| 10 | Uploaded to YouTube | **Manual only** — never auto-detected. |
+| 06 | Lock File Generated | A `.md` or `.docx` with `lock` in its name exists in a `DEFAULT` folder. |
+| 07 | Video’s Generating | Home-page Working state, or inferred from rendered/exported output. |
+| 08 | Chunks Rendered | A video with "Part"/"Chunk" in its filename exists. |
+| 09 | Video Exported | A non-part video whose filename matches the story title exists. |
+| 10 | Draft thumbnails Generated | An image exists inside a `thumbnails` subfolder. |
+| 11 | Thumbnails Finalized | An image exists directly in the story root. |
+| 12 | Uploaded to YouTube | **Manual only** — never auto-detected. |
 
 ### Detection logic
 
 The scanner looks at filenames and folder names, never file contents:
 
 - Script files: `.md`, `.txt`, `.doc`, `.docx`, `.rtf`, excluding names matching
-  instruction / style-lock / research / policy / template. A `Research Note.docx`
-  is never treated as the script.
+  instruction / style-lock / research / policy / template. Lock files are also
+  excluded from ordinary script evidence.
 - Script audit: a script `.docx` directly in the story root is **unaudited**
   (02). A script `.docx` inside any folder whose name contains `DEFAULT` is
-  **audited** (03). If both exist, the `DEFAULT` copy wins. The old
-  filename-keyword audit rule was removed.
+  **audited** (03). If both exist, the `DEFAULT` copy wins.
 - Chunks: `Part N` / `Chunk N` numbers found in `.md` files anywhere under the
   story folder.
 - Voiceovers: part `.zip` files with matching `Part N` numbers; the
   `claude-kurzgesagt-...` package is ignored. Audio files are counted, but do not
   advance the stage on their own.
-- Videos: a video containing "Part" or "Chunk" is rendered chunk footage (07).
+- Lock files: a `.md` or `.docx` whose name contains `lock` (any case) inside any
+  folder whose name contains `DEFAULT`, for example
+  `17. DEFAULT\17. STYLE-LOCK.md`.
+- Videos: a video containing "Part" or "Chunk" is rendered chunk footage (08).
   A video without either word must also match the story title to count as the
-  exported video (08). Title matching normalizes case, accents and punctuation,
+  exported video (09). Title matching normalizes case, accents and punctuation,
   then requires either the full title phrase or at least 80% of its words.
-- Thumbnails: any image (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`,
-  `.tif`, `.tiff`) directly in the story root means thumbnails are done (09).
-- Upload: stage 10 is manual only. No file pattern can select it automatically.
-- Stage priority: root image → 09; title-matching final video → 08; part/chunk
-  video → 07; matching part MD + ZIP numbers → 05; any part MD → 04; audited
-  script DOCX → 03; other script → 02; otherwise → 01. Stage 06 is skipped by
-  auto-detection.
+- Draft thumbnails: any image inside a folder named `thumbnails` means draft
+  thumbnails exist (10). This does not mean finalized thumbnails.
+- Finalized thumbnails: any image directly in the story root means thumbnails
+  are finalized (11). Upload is not implied.
+- Upload: stage 12 is manual only. No file pattern can select it automatically.
+- Stage priority: root image → 11; `thumbnails/` image → 10; title-matching
+  final video → 09; part/chunk video → 08; lock file → 06; matching part MD +
+  ZIP numbers → 05; any part MD → 04; audited script DOCX → 03; other script →
+  02; otherwise → 01. Stage 07 has no direct file signal; stage 12 is manual.
 
 Worked examples:
 
 - Story 15 has `ExoPlanets - Part 1 & 2.mp4`, so it auto-detects as
-  **07 Chunks Rendered**, not an exported video.
+  **08 Chunks Rendered**, not an exported video.
 - Story 13 has a root thumbnail image, so it auto-detects as
-  **09 Thumbnails Generated**. Its manual override keeps it at 10 Uploaded.
+  **11 Thumbnails Finalized**. Its manual override keeps it at 12 Uploaded.
+- Story 17 has `17. DEFAULT\17. STYLE-LOCK.md`, so its lock evidence is stage
+  **06 Lock File Generated**.
 - Story 16 has its script `.docx` inside `Default/`, so its script evidence is
   **03 Audited Script**; matching part MD/ZIP files then lift it to 05.
 
@@ -399,23 +404,27 @@ story, its override stays with that number, not with the title/content.
 
 ### Auto vs manual
 
-- Auto-detection returns stage 09 when a root-level image is present.
-- Auto-detection never returns stage 10. Uploaded to YouTube is manual only.
-- A manual override always wins over detection, including forcing 10 before a
+- Auto-detection returns stage 11 when a root-level image is present, and stage
+  10 when an image exists only inside a `thumbnails` folder.
+- Auto-detection never returns stage 12. Uploaded to YouTube is manual only.
+- A manual override always wins over detection, including forcing 12 before a
   thumbnail exists, or forcing a stage despite misleading filenames.
 - Selecting **Auto** in a row clears that story’s override.
 - Bulk **Auto** clears overrides for every selected story.
 - `story-overrides.json` is separate from board state so story tracking can be
   reset independently.
-- On 2026-12-12 the old 8-stage overrides were migrated: old 6 → new 7, old 7 →
-  new 8, old 8 → new 10. The pre-migration file was kept as
+- On 2026-12-12 the old 8-stage overrides were migrated to the 10-stage layout:
+  old 6 → 7, old 7 → 8, old 8 → 10. The backup is
   `story-overrides.json.bak-8stage`.
+- On 2026-12-14 the 10-stage overrides were migrated to 12 stages: old 6 → 7,
+  old 7 → 8, old 8 → 9, old 9 → 11, old 10 → 12. The backup is
+  `story-overrides.json.bak-12stage`.
 
 ---
 
 ## 8. Stage colours
 
-The palette is intentionally soft and ordered from light pink to dark green:
+The palette runs from pink/coral through teal, yellow, green and purple:
 
 | Stage | Colour |
 |---|---|
@@ -423,12 +432,14 @@ The palette is intentionally soft and ordered from light pink to dark green:
 | 02 Script Written | `#FF9EA4` soft coral |
 | 03 Audited Script | `#FFA1C8` light pink |
 | 04 Script Chunks | `#C87BA8` muted rose |
-| 05 Voiceover’s Generated | `#9CB77F` light sage |
-| 06 Video’s Generating | `#7FA96C` yellow-green |
-| 07 Chunks Rendered | `#5A8F63` soft green |
-| 08 Video Exported | `#2E7D5B` green |
-| 09 Thumbnails Generated | `#1B553C` dark green |
-| 10 Uploaded to YouTube | `#123F2E` deepest green |
+| 05 Voiceover’s Generated | `#E28B3A` orange |
+| 06 Lock File Generated | `#0AC89F` teal |
+| 07 Video’s Generating | `#D9A400` yellow |
+| 08 Chunks Rendered | `#5A8F63` soft green |
+| 09 Video Exported | `#2E7D5B` green |
+| 10 Draft thumbnails Generated | `#5555B5` indigo |
+| 11 Thumbnails Finalized | `#1B553C` dark green |
+| 12 Uploaded to YouTube | `#123F2E` deepest green |
 
 The three pink values came from the brain emoji Naf supplied. Each stage defines
 `--stage-color`, `--stage-bg`, `--stage-line`, and `--stage-fg` on
@@ -480,11 +491,15 @@ project folder. It is intentionally small and dependency-free.
 - **Evidence-based story detection:** the folders have evolved over time, so
   exact-name rules would break. Word matching plus manual override is resilient.
 - **"Part" blocks Video Exported:** a video with Part/Chunk in its name is
-  rendered chunk footage (07), not the exported video (08). This fixes story 15.
-- **Root image means Thumbnails Generated:** by Naf's new rule, a root image is
-  stage 09 only. Upload is a separate manual stage 10.
-- **Manual-only stage 06:** "Video’s Generating" has no reliable file signal, so
-  it is set from the dropdown/bulk chooser only.
+  rendered chunk footage (08), not the exported video (09). This fixes story 15.
+- **Two thumbnail stages:** images in `thumbnails/` mean drafted thumbnails
+  (10); images in the story root mean finalized thumbnails (11). Neither implies
+  upload (12).
+- **Lock file checkpoint:** a `.md`/`.docx` with `lock` inside a `DEFAULT` folder
+  fills stage 06.
+- **Stage 07 needs output or home state:** "Video’s Generating" is driven by the
+  home-page Working state or inferred from rendered/exported output; a thumbnail
+  alone does not fill it.
 - **Number-based identity:** lets Naf reorder stories by renumbering folders
   without touching the Dashboard.
 - **Two-pane Dashboard:** all stories for review, working stages for focus.
@@ -536,15 +551,16 @@ Export a JSON backup from the board or Dashboard. The board also keeps
 - Windows Firewall can block the LAN port even when the server is bound to
   `0.0.0.0`.
 - `file://` mode loses Lottie animations, the story API, and Dashboard scanning.
-- A root-level image is a stage 09 thumbnail signal, not Uploaded. The
-  Dashboard fills box 09 but only displays stage 09 when earlier evidence is
-  contiguous; otherwise it shows the last confirmed stage. Stage 10 always
-  needs a manual choice.
-- A non-part video only auto-marks stage 08 when at least 80% of the story title
+- A root-level image is stage 11 Thumbnails Finalized, not Uploaded. Images in
+  `thumbnails/` are stage 10 Draft thumbnails. The Dashboard fills those boxes
+  but only displays the thumbnail stage when earlier evidence is contiguous;
+  otherwise it shows the last confirmed stage. Stage 12 always needs a manual
+  choice.
+- A non-part video only auto-marks stage 09 when at least 80% of the story title
   appears in its filename. Shorts or alternate cuts without the title do not count.
-- A single part/chunk MP4 auto-marks stage 07, even if more parts are expected.
-- Stage 06 has no folder-file signal; it can be set manually or by a matching
-  Video title in a home-page group marked Working.
+- A single part/chunk MP4 auto-marks stage 08, even if more parts are expected.
+- Stage 07 has no direct folder-file signal; it can be set manually, from a
+  matching home-page Working title, or inferred from rendered/exported output.
 - Manual overrides follow the story number, not the title.
 - The Dashboard polls every 10 seconds; it is not a websocket/live push.
 - `dashboard-state.backup.json` is a stale manual backup, not a rolling backup.
@@ -567,21 +583,23 @@ After changing the board:
 8. Drag-select several stories in Completed; bulk Apply and bulk Auto work.
 9. Rename a story folder title/number; wait 10 seconds and confirm auto-update.
 10. Open the LAN URL on a phone; the warning banner appears.
-11. Confirm the 10-stage examples: story 13/14/15 = 10 manual, story 16 = 07,
+11. Confirm the 12-stage examples: story 13/14/15 = 12 manual, story 16 = 08,
     story 17 = 05, story 18 = 05.
 12. Type `cosmic` in a Video title box; pick story 19 with ↓ then Enter.
 13. Confirm Dashboard panes read Completed 13 and Work in progress 14.
 14. Confirm Completed is `13 → 01` and Work in progress is `14 → 27`.
 15. Put a story title in a home group and mark that group Working; wait 10
-    seconds; that story shows 06 on Auto.
+    seconds; that story shows 07 on Auto.
 16. Set that group back to Idle or remove the title; wait 10 seconds; the story
     returns to its folder-detected stage.
 17. Confirm launch buttons appear only on the first five groups.
 18. Click one launch button with those Chrome profiles closed; six windows open
     with no URL passed, and the seventh profile stays manual.
-19. Add a root thumbnail to a story whose earlier stages are incomplete; box 09
+19. Add a root thumbnail to a story whose earlier stages are incomplete; box 11
     fills but Auto stays on the last confirmed stage.
 20. Hover filled and blank meter boxes; each explains its stage and why it is
     filled or blank.
 21. For a story with rendered chunks but no matching Working group, confirm box
-    06 is filled. For a thumbnail-only story, confirm box 06 stays blank.
+    07 is filled. For a thumbnail-only story, confirm box 07 stays blank.
+22. Add a `.md`/`.docx` containing `lock` inside a `DEFAULT` folder; box 06 fills.
+    Add an image inside `thumbnails/`; box 10 fills without filling box 11.

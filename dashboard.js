@@ -10,8 +10,9 @@
   var STORY_STAGE_API = '/api/story-stage';
   var STAGES = [
     'Brainstorm Title', 'Script Written', 'Audited Script', 'Script Chunks',
-    'Voiceover’s Generated', 'Video’s Generating', 'Chunks Rendered',
-    'Video Exported', 'Thumbnails Generated', 'Uploaded to YouTube'
+    'Voiceover’s Generated', 'Lock File Generated', 'Video’s Generating',
+    'Chunks Rendered', 'Video Exported', 'Draft thumbnails Generated',
+    'Thumbnails Finalized', 'Uploaded to YouTube'
   ];
   var STAGE_COUNT = STAGES.length;
   var COLORS = {
@@ -128,7 +129,7 @@
 
   function highestContiguousEvidence(s) {
     var last = 0;
-    for (var i = 1; i <= 9; i++) {
+    for (var i = 1; i <= 11; i++) {
       if (!stageEvidence(s, i)) break;
       last = i;
     }
@@ -146,12 +147,12 @@
       s.boardWorking = !!workingTitles[comparableTitle(s.title)];
       var base = s.overrideStage != null ? s.overrideStage : Number(s.detectedStage || s.stage);
       var next = base;
-      if (s.overrideStage == null && next >= 9) {
+      if (s.overrideStage == null && next >= 10) {
         var confirmed = highestContiguousEvidence(s);
-        var floor = s.boardWorking ? 6 : 1;
+        var floor = s.boardWorking ? 7 : 1;
         next = Math.max(floor, confirmed);
       }
-      if (s.overrideStage == null && s.boardWorking && next < 6) next = 6;
+      if (s.overrideStage == null && s.boardWorking && next < 7) next = 7;
       s.stage = next;
       s.stageName = STAGES[next - 1];
       s.progress = Math.round((next - 1) / (STAGE_COUNT - 1) * 100);
@@ -350,7 +351,8 @@
     var c = s.counts || {};
     var has = function (key) { return Number(c[key] || 0) > 0; };
     var any = has('script') || has('audit') || has('chunks') || has('voiceovers') ||
-      has('parts') || has('finalVideo') || has('thumbnails') || !!s.boardWorking;
+      has('lockFiles') || has('parts') || has('finalVideo') ||
+      has('draftThumbnails') || has('finalThumbnails') || !!s.boardWorking;
     switch (n) {
       case 1: return any;
       case 2: return has('script');
@@ -358,11 +360,13 @@
       case 4: return has('chunks');
       case 5: return has('voiceovers') && has('chunks') &&
         Number(c.voiceovers || 0) >= Number(c.chunks || 0);
-      case 6: return !!s.boardWorking || has('parts') || has('finalVideo');
-      case 7: return has('parts');
-      case 8: return has('finalVideo');
-      case 9: return has('thumbnails') || has('images');
-      case 10: return false;
+      case 6: return has('lockFiles');
+      case 7: return !!s.boardWorking || has('parts') || has('finalVideo');
+      case 8: return has('parts');
+      case 9: return has('finalVideo');
+      case 10: return has('draftThumbnails');
+      case 11: return has('finalThumbnails') || has('thumbnails') || has('images');
+      case 12: return false;
     }
     return false;
   }
@@ -376,11 +380,14 @@
         : ' — not filled; manual stage is ' + pad2(s.overrideStage) + '.');
     }
     if (filled) {
-      if (n === 6) {
+      if (n === 6) return label + ' — filled because a lock file was found in the Default folder.';
+      if (n === 7) {
         return s.boardWorking
           ? label + ' — filled because the matching home group is Working.'
           : label + ' — filled because rendered or exported output proves video generation happened.';
       }
+      if (n === 10) return label + ' — filled because images were found in the thumbnails folder.';
+      if (n === 11) return label + ' — filled because images were found in the story root.';
       return label + ' — evidence found.';
     }
     var reasons = {
@@ -389,11 +396,13 @@
       3: 'No audited script (.docx in a default folder) was found.',
       4: 'No part/chunk script files were found.',
       5: 'No matching voiceover ZIPs for the script chunks were found.',
-      6: 'No matching Working group, rendered chunks, or exported video was found; a thumbnail alone does not confirm this stage.',
-      7: 'No rendered part/chunk videos were found.',
-      8: 'No final exported video matching the title was found.',
-      9: 'No thumbnail image in the story root was found.',
-      10: 'Upload is manual; no local file can detect it.'
+      6: 'No .md or .docx file with "lock" was found in a Default folder.',
+      7: 'No matching Working group, rendered chunks, or exported video was found; a thumbnail alone does not confirm this stage.',
+      8: 'No rendered part/chunk videos were found.',
+      9: 'No final exported video matching the title was found.',
+      10: 'No images were found in a thumbnails folder.',
+      11: 'No images were found in the story root.',
+      12: 'Upload is manual; no local file can detect it.'
     };
     var later = false;
     for (var i = n + 1; i <= STAGE_COUNT; i++) {
