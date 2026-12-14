@@ -126,6 +126,15 @@
     });
   }
 
+  function highestContiguousEvidence(s) {
+    var last = 0;
+    for (var i = 1; i <= 9; i++) {
+      if (!stageEvidence(s, i)) break;
+      last = i;
+    }
+    return last;
+  }
+
   function applyBoardWorkingStage() {
     var workingTitles = Object.create(null);
     (state.rows || []).forEach(function (row) {
@@ -137,6 +146,11 @@
       s.boardWorking = !!workingTitles[comparableTitle(s.title)];
       var base = s.overrideStage != null ? s.overrideStage : Number(s.detectedStage || s.stage);
       var next = base;
+      if (s.overrideStage == null && next >= 9) {
+        var confirmed = highestContiguousEvidence(s);
+        var floor = s.boardWorking ? 6 : 1;
+        next = Math.max(floor, confirmed);
+      }
       if (s.overrideStage == null && s.boardWorking && next < 6) next = 6;
       s.stage = next;
       s.stageName = STAGES[next - 1];

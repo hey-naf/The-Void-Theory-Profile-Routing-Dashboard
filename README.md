@@ -224,10 +224,11 @@ progression. Each row shows the story number, title, numbered stage badge,
 
 On Auto, the 10 meter boxes are an evidence map, not a simple fill-up-to badge:
 each box is filled only when that stage has a positive signal. Blank means no
-evidence was found for that stage, so a story can show stage 09 while boxes
-06–08 stay blank. Stage 06 uses the home-page Working state; stage 10 is manual
-only. Manual overrides keep the older fill-through behaviour up to the chosen
-stage.
+evidence was found for that stage. A thumbnail in the story root still fills box
+09, but it does not move Auto to 09 unless the earlier stages are also confirmed;
+Auto stays at the last contiguous confirmed stage, with a floor of 06 when the
+matching home group is Working. Stage 10 is manual only. Manual overrides keep
+the older fill-through behaviour up to the chosen stage.
 
 ### Board-driven stage 06
 
@@ -528,8 +529,10 @@ Export a JSON backup from the board or Dashboard. The board also keeps
 - Windows Firewall can block the LAN port even when the server is bound to
   `0.0.0.0`.
 - `file://` mode loses Lottie animations, the story API, and Dashboard scanning.
-- A root-level image auto-marks stage 09 Thumbnails Generated, not Uploaded.
-  Stage 10 always needs a manual choice.
+- A root-level image is a stage 09 thumbnail signal, not Uploaded. The
+  Dashboard fills box 09 but only displays stage 09 when earlier evidence is
+  contiguous; otherwise it shows the last confirmed stage. Stage 10 always
+  needs a manual choice.
 - A non-part video only auto-marks stage 08 when at least 80% of the story title
   appears in its filename. Shorts or alternate cuts without the title do not count.
 - A single part/chunk MP4 auto-marks stage 07, even if more parts are expected.
@@ -569,3 +572,5 @@ After changing the board:
 17. Confirm launch buttons appear only on the first five groups.
 18. Click one launch button with those Chrome profiles closed; six windows open
     with no URL passed, and the seventh profile stays manual.
+19. Add a root thumbnail to a story whose earlier stages are incomplete; box 09
+    fills but Auto stays on the last confirmed stage.
