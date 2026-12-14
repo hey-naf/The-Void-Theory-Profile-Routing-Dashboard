@@ -65,78 +65,78 @@
 .story-row.is-selected { background: var(--paper-2); border-color: var(--accent); }
 .story-pick { display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .story-pick input, .pane-select input { accent-color: var(--accent); }
-.story-row.stage-1 {
+.story-row.stage-1, .stage-chip.stage-1 {
   --stage-color: #D94FB8; --stage-bg: #FFF0F7; --stage-line: #FFC9E8; --stage-fg: #A1337F;
 }
-.story-row.stage-2 {
+.story-row.stage-2, .stage-chip.stage-2 {
   --stage-color: #FF9EA4; --stage-bg: #FFF1F1; --stage-line: #FFD2D4; --stage-fg: #A84A50;
 }
-.story-row.stage-3 {
+.story-row.stage-3, .stage-chip.stage-3 {
   --stage-color: #FFA1C8; --stage-bg: #FFF0F7; --stage-line: #FFD0E5; --stage-fg: #A94478;
 }
-.story-row.stage-4 {
+.story-row.stage-4, .stage-chip.stage-4 {
   --stage-color: #C87BA8; --stage-bg: #F6EAF1; --stage-line: #DDBBD2; --stage-fg: #7D4A6C;
 }
-.story-row.stage-5 {
+.story-row.stage-5, .stage-chip.stage-5 {
   --stage-color: #E28B3A; --stage-bg: #FFF2E2; --stage-line: #F0C99C; --stage-fg: #8A4E16;
 }
-.story-row.stage-6 {
+.story-row.stage-6, .stage-chip.stage-6 {
   --stage-color: #0AC89F; --stage-bg: #E7F7F2; --stage-line: #A9E5D5; --stage-fg: #08785F;
 }
-.story-row.stage-7 {
+.story-row.stage-7, .stage-chip.stage-7 {
   --stage-color: #D9A400; --stage-bg: #FFF7D6; --stage-line: #E8D08A; --stage-fg: #7A5B00;
 }
-.story-row.stage-8 {
+.story-row.stage-8, .stage-chip.stage-8 {
   --stage-color: #5A8F63; --stage-bg: #E7F1E7; --stage-line: #B9D8BA; --stage-fg: #356C43;
 }
-.story-row.stage-9 {
+.story-row.stage-9, .stage-chip.stage-9 {
   --stage-color: #2E7D5B; --stage-bg: #E0F0E8; --stage-line: #B4D9C4; --stage-fg: #246449;
 }
-.story-row.stage-10 {
+.story-row.stage-10, .stage-chip.stage-10 {
   --stage-color: #5555B5; --stage-bg: #EEEEFA; --stage-line: #C5C5EA; --stage-fg: #3C3C86;
 }
-.story-row.stage-11 {
+.story-row.stage-11, .stage-chip.stage-11 {
   --stage-color: #1B553C; --stage-bg: #D6E9DE; --stage-line: #A6CDB4; --stage-fg: #1D563B;
-  opacity: .88;
 }
-.story-row.stage-12 {
+.story-row.stage-12, .stage-chip.stage-12 {
   --stage-color: #123F2E; --stage-bg: #CBE1D4; --stage-line: #8FBAA1; --stage-fg: #123F2E;
-  opacity: .76;
 }
-html.dark .story-row.stage-1 {
+.story-row.stage-11 { opacity: .88; }
+.story-row.stage-12 { opacity: .76; }
+html.dark .story-row.stage-1, html.dark .stage-chip.stage-1 {
   --stage-color: #D94FB8; --stage-bg: #402A37; --stage-line: #72445D; --stage-fg: #FFC9E8;
 }
-html.dark .story-row.stage-2 {
+html.dark .story-row.stage-2, html.dark .stage-chip.stage-2 {
   --stage-color: #FF9EA4; --stage-bg: #40292B; --stage-line: #724547; --stage-fg: #FFD3D5;
 }
-html.dark .story-row.stage-3 {
+html.dark .story-row.stage-3, html.dark .stage-chip.stage-3 {
   --stage-color: #FFA1C8; --stage-bg: #3F2936; --stage-line: #70435F; --stage-fg: #FFD1E6;
 }
-html.dark .story-row.stage-4 {
+html.dark .story-row.stage-4, html.dark .stage-chip.stage-4 {
   --stage-color: #D391C0; --stage-bg: #352B36; --stage-line: #614D62; --stage-fg: #EBC3E1;
 }
-html.dark .story-row.stage-5 {
+html.dark .story-row.stage-5, html.dark .stage-chip.stage-5 {
   --stage-color: #F0A85C; --stage-bg: #3A2E21; --stage-line: #6A5138; --stage-fg: #FFD2A6;
 }
-html.dark .story-row.stage-6 {
+html.dark .story-row.stage-6, html.dark .stage-chip.stage-6 {
   --stage-color: #37D8B4; --stage-bg: #17352F; --stage-line: #3F7568; --stage-fg: #A6F0DC;
 }
-html.dark .story-row.stage-7 {
+html.dark .story-row.stage-7, html.dark .stage-chip.stage-7 {
   --stage-color: #E8C24A; --stage-bg: #38331F; --stage-line: #6A5C34; --stage-fg: #F6E3A0;
 }
-html.dark .story-row.stage-8 {
+html.dark .story-row.stage-8, html.dark .stage-chip.stage-8 {
   --stage-color: #7FB88B; --stage-bg: #26382B; --stage-line: #46654E; --stage-fg: #C0E2C7;
 }
-html.dark .story-row.stage-9 {
+html.dark .story-row.stage-9, html.dark .stage-chip.stage-9 {
   --stage-color: #5FAE86; --stage-bg: #213B2F; --stage-line: #3E6B54; --stage-fg: #A9DFC4;
 }
-html.dark .story-row.stage-10 {
+html.dark .story-row.stage-10, html.dark .stage-chip.stage-10 {
   --stage-color: #9A9AE8; --stage-bg: #292942; --stage-line: #54547F; --stage-fg: #CFD0FF;
 }
-html.dark .story-row.stage-11 {
+html.dark .story-row.stage-11, html.dark .stage-chip.stage-11 {
   --stage-color: #4E9E75; --stage-bg: #1C3528; --stage-line: #365D47; --stage-fg: #95D2AF;
 }
-html.dark .story-row.stage-12 {
+html.dark .story-row.stage-12, html.dark .stage-chip.stage-12 {
   --stage-color: #3C8763; --stage-bg: #173024; --stage-line: #2A4E3A; --stage-fg: #7BC09D;
 }
 
@@ -183,6 +183,20 @@ html.dark .story-row.stage-12 {
   margin: 0 0 10px; font-family: var(--font-mono); font-size: 10px;
   letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
   border-bottom: 1px solid var(--rule); padding-bottom: 7px;
+}
+
+.stage-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.stage-chip {
+  min-width: 0; padding: 6px 3px 7px; border: 1px solid var(--stage-line);
+  border-top: 3px solid var(--stage-color); border-radius: 2px;
+  background: var(--stage-bg); color: var(--stage-fg); text-align: center;
+}
+.stage-chip b {
+  display: block; font-family: var(--font-mono); font-size: 11px; line-height: 1;
+  margin-bottom: 4px;
+}
+.stage-chip span {
+  display: block; font-size: 9px; line-height: 1.18; overflow-wrap: anywhere;
 }
 
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }

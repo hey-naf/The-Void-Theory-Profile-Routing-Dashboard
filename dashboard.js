@@ -345,6 +345,13 @@
     return '<section class="dash-card"><h2>' + title + '</h2>' + body + '</section>';
   }
 
+  function stageLegendHTML() {
+    return '<div class="stage-strip">' + STAGES.map(function (name, i) {
+      return '<div class="stage-chip stage-' + (i + 1) + '">' +
+        '<b>' + pad2(i + 1) + '</b><span>' + esc(name) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
   function stageEvidence(s, n) {
     if (!s) return false;
     if (s.overrideStage != null) return n <= s.overrideStage;
@@ -728,6 +735,7 @@
         card('Current snapshot', statBody) +
         card('Status breakdown', donut({ idle: s.idle, working: s.working, done: s.done })) +
       '</div>' +
+      card('Pipeline stages', stageLegendHTML()) +
       card('Group progress', progressBody) +
       '<div class="dash-grid">' +
         card('Activity — last 14 days', activityChart()) +

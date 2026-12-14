@@ -273,6 +273,8 @@ Checkboxes are hidden by default.
 
 - Current snapshot
 - Status breakdown donut
+- Pipeline stages — a read-only horizontal ribbon of all 12 stages in their
+  actual light/dark stage colours, placed above Group progress
 - Group progress
 - Activity — last 14 days
 - Completed work table
