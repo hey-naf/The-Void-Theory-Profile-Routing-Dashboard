@@ -553,7 +553,7 @@
       '<div><div class="story-big">' + completed.length + '<small> COMPLETED</small></div>' +
       '<div class="story-note">' + working.length + ' in progress · average progression ' + rate + '%</div></div>' +
       '<div class="story-head-actions">' +
-        '<button class="btn btn-icon story-refresh" data-story-refresh="1" title="Rescan story folders">Rescan</button>' +
+        '<button class="story-refresh" data-story-refresh="1" title="Rescan story folders">Rescan</button>' +
       '</div>' +
       '</div>';
     var bulk = !selectionMode ? '' :
@@ -631,6 +631,12 @@
     render();
   }
 
+  function markStorySelected(row, id) {
+    row.classList.add('is-selected');
+    var box = row.querySelector('input[data-story-pick]');
+    if (box) box.checked = true;
+  }
+
   function beginDragSelect(ev, row) {
     var el = ev.target;
     if (!el || (el.closest && el.closest('input, select, button, label'))) return;
@@ -641,17 +647,17 @@
     selectionMode = true;
     dragSelecting = true;
     selectedStories[id] = true;
-    render();
+    markStorySelected(row, id);
   }
 
   function dragSelectOver(ev) {
     if (!dragSelecting || !ev.target || !ev.target.closest) return;
-    var row = ev.target.closest('[data-story-pane="all"] .story-row[data-story-id-row]');
+    var row = ev.target.closest('.story-pane .story-row[data-story-id-row]');
     if (!row) return;
     var id = row.getAttribute('data-story-id-row');
     if (selectedStories[id]) return;
     selectedStories[id] = true;
-    render();
+    markStorySelected(row, id);
   }
 
   async function applyBulkStage() {
@@ -731,11 +737,11 @@
 
     dashEl.innerHTML =
       storyTrackerHTML() +
+      card('Pipeline stages', stageLegendHTML()) +
       '<div class="dash-grid">' +
         card('Current snapshot', statBody) +
         card('Status breakdown', donut({ idle: s.idle, working: s.working, done: s.done })) +
       '</div>' +
-      card('Pipeline stages', stageLegendHTML()) +
       card('Group progress', progressBody) +
       '<div class="dash-grid">' +
         card('Activity — last 14 days', activityChart()) +
@@ -786,7 +792,7 @@
   document.addEventListener('mousedown', function (ev) {
     if (!ev.target || !ev.target.closest) return;
     if (ev.button !== 0) return;
-    var pane = ev.target.closest('[data-story-pane="all"]');
+    var pane = ev.target.closest('.story-pane');
     if (!pane) return;
     var row = ev.target.closest('.story-row[data-story-id-row]');
     if (row) beginDragSelect(ev, row);
@@ -798,7 +804,11 @@
     var el = document.elementFromPoint(ev.clientX, ev.clientY);
     if (el) dragSelectOver({ target: el });
   });
-  document.addEventListener('mouseup', function () { dragSelecting = false; });
+  document.addEventListener('mouseup', function () {
+    if (!dragSelecting) return;
+    dragSelecting = false;
+    render();
+  });
 
   document.addEventListener('change', function (ev) {
     var el = ev.target;

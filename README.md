@@ -259,9 +259,9 @@ Checkboxes are hidden by default.
 
 - Each pane header has **Select**. It reveals checkboxes, select-all, and the
   bulk bar; the same button becomes **Done** and clears the selection.
-- Drag-selection works only in the **Completed** pane. A normal drag clears the
-  previous selection; Ctrl/Cmd/Shift drag adds. Text selection is disabled in
-  that pane.
+- Drag-selection works in both **Completed** and **Work in progress**. A normal
+  drag clears the previous selection; Ctrl/Cmd/Shift drag adds. Text selection
+  is disabled in both panes.
 - Bulk actions: choose a stage and **Apply to selected**, or choose **Auto** to
   clear manual overrides. **Clear** clears the selection.
 - Bulk stage changes are parallel POSTs to `/api/story-stage`.
@@ -271,10 +271,10 @@ Checkboxes are hidden by default.
 
 ### Other Dashboard sections
 
+- Pipeline stages — a read-only horizontal ribbon of all 12 stages in their
+  actual light/dark stage colours, placed above Current snapshot
 - Current snapshot
 - Status breakdown donut
-- Pipeline stages — a read-only horizontal ribbon of all 12 stages in their
-  actual light/dark stage colours, placed above Group progress
 - Group progress
 - Activity — last 14 days
 - Completed work table
@@ -584,7 +584,8 @@ After changing the board:
 5. Dashboard loads with charts and Story Pipeline.
 6. Rescan stories; check counts and stages.
 7. Select a story, set a manual stage, then set Auto; the override clears.
-8. Drag-select several stories in Completed; bulk Apply and bulk Auto work.
+8. Drag-select several stories in Completed and in Work in progress; bulk Apply
+   and bulk Auto work from either pane.
 9. Rename a story folder title/number; wait 10 seconds and confirm auto-update.
 10. Open the LAN URL on a phone; the warning banner appears.
 11. Confirm the 12-stage examples: story 13/14/15 = 12 manual, story 16 = 08,
