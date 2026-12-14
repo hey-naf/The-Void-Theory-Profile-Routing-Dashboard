@@ -145,7 +145,7 @@ html.dark .story-row.stage-10 {
 .story-sub { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
 .story-sub > span { font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
 .stage-meter { display: inline-flex; gap: 2px; flex: none; }
-.stage-meter i { width: 7px; height: 4px; background: var(--rule); }
+.stage-meter i { width: 7px; height: 4px; background: var(--rule); cursor: help; }
 .story-row[class*="stage-"] .stage-meter i.on { background: var(--stage-color, var(--accent)); }
 
 .story-override select {

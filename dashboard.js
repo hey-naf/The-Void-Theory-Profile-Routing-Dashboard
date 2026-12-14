@@ -358,7 +358,8 @@
       case 4: return has('chunks');
       case 5: return has('voiceovers') && has('chunks') &&
         Number(c.voiceovers || 0) >= Number(c.chunks || 0);
-      case 6: return !!s.boardWorking;
+      case 6: return !!s.boardWorking || has('parts') || has('finalVideo') ||
+        has('thumbnails') || has('images');
       case 7: return has('parts');
       case 8: return has('finalVideo');
       case 9: return has('thumbnails') || has('images');
@@ -367,10 +368,46 @@
     return false;
   }
 
+  function stageTip(s, n) {
+    var label = pad2(n) + ' ' + STAGES[n - 1];
+    var filled = stageEvidence(s, n);
+    if (s.overrideStage != null) {
+      return label + (filled
+        ? ' — filled by manual stage ' + pad2(s.overrideStage) + '.'
+        : ' — not filled; manual stage is ' + pad2(s.overrideStage) + '.');
+    }
+    if (filled) {
+      if (n === 6 && !s.boardWorking) {
+        return label + ' — filled because rendered or exported output proves video generation happened.';
+      }
+      return label + ' — evidence found.';
+    }
+    var reasons = {
+      1: 'No script or later file signal was found.',
+      2: 'No script file was found.',
+      3: 'No audited script (.docx in a default folder) was found.',
+      4: 'No part/chunk script files were found.',
+      5: 'No matching voiceover ZIPs for the script chunks were found.',
+      6: 'No active Working group and no rendered or exported output was found.',
+      7: 'No rendered part/chunk videos were found.',
+      8: 'No final exported video matching the title was found.',
+      9: 'No thumbnail image in the story root was found.',
+      10: 'Upload is manual; no local file can detect it.'
+    };
+    var later = false;
+    for (var i = n + 1; i <= STAGE_COUNT; i++) {
+      if (stageEvidence(s, i)) { later = true; break; }
+    }
+    var tip = label + ' — blank: ' + (reasons[n] || 'No evidence found.');
+    if (later) tip += ' A later stage has evidence, so this step may have been skipped or done outside the tracked signals.';
+    return tip;
+  }
+
   function stageMeter(s) {
     var out = '<span class="stage-meter" aria-hidden="true">';
     for (var i = 1; i <= STAGE_COUNT; i++) {
-      out += '<i' + (stageEvidence(s, i) ? ' class="on"' : '') + '></i>';
+      out += '<i' + (stageEvidence(s, i) ? ' class="on"' : '') +
+        ' title="' + esc(stageTip(s, i)) + '"></i>';
     }
     return out + '</span>';
   }
