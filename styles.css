@@ -242,7 +242,7 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 @keyframes work-sweep {
   from { transform: translateX(-100%); }
-  to { transform: translateX(360%); }
+  to { transform: translateX(257%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .row-card.is-working::after { animation: none; display: none; }
