@@ -313,8 +313,8 @@ The scanner includes only folders matching `^(\d+)\.\s*(.+)$` with a number of
 | # | Name | Meaning |
 |---|---|---|
 | 01 | Brainstorm Title | Folder/title exists; no script yet. |
-| 02 | Script Written | A script file exists at the story root and is unaudited. |
-| 03 | Audited Script | A script `.docx` exists inside a `DEFAULT` subfolder. |
+| 02 | Script Written | A script `.md`/`.txt`/`.doc`/`.docx`/`.rtf` exists and is unaudited. |
+| 03 | Audited Script | A script `.md`/`.docx` exists inside a `DEFAULT` subfolder, or its name contains `audit`/`audited`/`auted`. |
 | 04 | Script Chunks | `Part N` / `Chunk N` markdown scripts exist. |
 | 05 | Voiceover’s Generated | Part ZIP voiceover packages match the chunk set. |
 | 06 | Lock File Generated | A `.md` or `.docx` with `lock` in its name exists in a `DEFAULT` folder. |
@@ -332,9 +332,11 @@ The scanner looks at filenames and folder names, never file contents:
 - Script files: `.md`, `.txt`, `.doc`, `.docx`, `.rtf`, excluding names matching
   instruction / style-lock / research / policy / template. Lock files are also
   excluded from ordinary script evidence.
-- Script audit: a script `.docx` directly in the story root is **unaudited**
-  (02). A script `.docx` inside any folder whose name contains `DEFAULT` is
-  **audited** (03). If both exist, the `DEFAULT` copy wins.
+- Script audit: a script directly in the story root is **unaudited** (02),
+  even when named `Unaudited`. A script `.md` or `.docx` inside any folder whose
+  name contains `DEFAULT` is **audited** (03), as is a root script whose name
+  contains `audit`, `audited` or `auted` (for example `auted.md`). If both exist,
+  the audited copy wins.
 - Chunks: `Part N` / `Chunk N` numbers found in `.md` files anywhere under the
   story folder.
 - Voiceovers: part `.zip` files with matching `Part N` numbers; the
@@ -354,7 +356,7 @@ The scanner looks at filenames and folder names, never file contents:
 - Upload: stage 12 is manual only. No file pattern can select it automatically.
 - Stage priority: root image → 11; `thumbnails/` image → 10; title-matching
   final video → 09; part/chunk video → 08; lock file → 06; matching part MD +
-  ZIP numbers → 05; any part MD → 04; audited script DOCX → 03; other script →
+  ZIP numbers → 05; any part MD → 04; audited script MD/DOCX → 03; other script →
   02; otherwise → 01. Stage 07 has no direct file signal; stage 12 is manual.
 
 Worked examples:
@@ -367,6 +369,8 @@ Worked examples:
   **06 Lock File Generated**.
 - Story 16 has its script `.docx` inside `Default/`, so its script evidence is
   **03 Audited Script**; matching part MD/ZIP files then lift it to 05.
+- A root `auted.md` or `audited.md` also counts as **03 Audited Script**.
+  `Unaudited.md` stays at **02 Script Written**.
 
 This is evidence-based, not authoritative. Manual overrides are the escape hatch.
 
@@ -611,3 +615,5 @@ After changing the board:
     07 is filled. For a thumbnail-only story, confirm box 07 stays blank.
 22. Add a `.md`/`.docx` containing `lock` inside a `DEFAULT` folder; box 06 fills.
     Add an image inside `thumbnails/`; box 10 fills without filling box 11.
+23. Add a root `auted.md`; the story detects as 03. Rename it to
+    `Unaudited.md`; it drops back to 02.

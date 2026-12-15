@@ -40,6 +40,7 @@ STAGE_NAMES = [
 STORY_RE = re.compile(r"^(\d+)\.\s*(.+)$")
 PART_RE = re.compile(r"\b(?:part|chunk)\s*0*(\d+)", re.I)
 IGNORE_RE = re.compile(r"instruction|style[-_ ]?lock|research|policy|template", re.I)
+AUDIT_RE = re.compile(r"(?<!un)(?:audit(?:ed)?|auted)", re.I)
 SCRIPT_EXTS = {".md", ".txt", ".doc", ".docx", ".rtf"}
 AUDIO_EXTS = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".aac"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
@@ -135,7 +136,7 @@ def detect_stage(files, title=""):
 
         if ext in SCRIPT_EXTS and not IGNORE_RE.search(lower) and not is_lock:
             counts["script"] += 1
-            if ext == ".docx" and in_default_folder(rel):
+            if in_default_folder(rel) or AUDIT_RE.search(lower):
                 audited_scripts += 1
 
         if ext in AUDIO_EXTS:
