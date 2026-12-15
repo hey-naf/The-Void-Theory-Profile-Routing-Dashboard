@@ -113,12 +113,20 @@
     document.querySelectorAll('.quota-chip[data-row]').forEach(function (btn) {
       var row = findRow(btn.getAttribute('data-row'));
       if (!row) return;
+      var expired = quotaExpired(row);
       var text = quotaText(row);
       if (btn.textContent !== text) btn.textContent = text;
-      btn.classList.toggle('is-expired', quotaExpired(row));
-      btn.title = quotaExpired(row)
+      btn.classList.toggle('is-expired', expired);
+      btn.title = expired
         ? 'Usage is back — click to set the next local reset time'
         : 'Quota resets at ' + clock12(row.quotaReset) + ' (local PC time) — click to edit';
+
+      if (expired && row.quotaResetAt && row.quotaNotifiedAt !== row.quotaResetAt) {
+        row.quotaNotifiedAt = row.quotaResetAt;
+        log('system', 'Quota reset reached for ' + rowName(row) + ' — usage is back.');
+        scheduleSave();
+        if (view.drawer === 'logs') renderLogList();
+      }
     });
   }
 
@@ -225,6 +233,12 @@
       });
     });
 
+    var hourWheel = root.querySelector('[data-wheel="hour"]');
+    hourWheel.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      hourWheel.scrollTop += ev.deltaY * 0.9;
+    }, { passive: false });
+
     root.addEventListener('click', function (ev) {
       var item = ev.target.closest && ev.target.closest('.qp-item');
       if (item) {
@@ -243,6 +257,7 @@
         pushUndo();
         target.quotaReset = clock;
         target.quotaResetAt = clock ? nextQuotaAt(clock) : 0;
+        target.quotaNotifiedAt = 0;
         log('system', 'Quota reset for ' + rowName(target) + ' set to ' +
           (clock ? clock12(clock) : 'cleared') + '.');
         scheduleSave();
@@ -530,6 +545,7 @@
         notes: String(r.notes == null ? '' : r.notes).slice(0, 600),
         quotaReset: normalizeClock(r.quotaReset),
         quotaResetAt: Number(r.quotaResetAt) || 0,
+        quotaNotifiedAt: Number(r.quotaNotifiedAt) || 0,
         accent: accent,
         collapsed: !!r.collapsed,
         completed: !!r.completed,
@@ -599,6 +615,33 @@
   function log(type, text) {
     state.logs.push({ id: uid(), ts: Date.now(), type: type, text: text });
     if (state.logs.length > MAX_LOGS) state.logs.splice(0, state.logs.length - MAX_LOGS);
+  }
+
+  async function copyAllLogs() {
+    var logs = state.logs.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    if (!logs.length) { toast('No logs to copy', 'warn'); return; }
+    var text = logs.map(function (l) {
+      return new Date(l.ts || Date.now()).toLocaleString() + ' · ' +
+        String(l.type || 'system').toUpperCase() + ' · ' + String(l.text || '');
+    }).join('\n');
+
+    try {
+      if (!navigator.clipboard || !window.isSecureContext) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      toast('Copied ' + logs.length + ' logs', 'ok');
+    } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* blocked */ }
+      document.body.removeChild(ta);
+      toast(ok ? 'Copied ' + logs.length + ' logs' : 'Copy blocked by the browser', ok ? 'ok' : 'warn');
+    }
   }
 
   function findRow(id) {
@@ -1244,6 +1287,7 @@
           '<select data-action="set-log-type" aria-label="Filter log type">' + types.map(function (t) {
             return '<option value="' + t + '"' + (view.logType === t ? ' selected' : '') + '>' + t.toUpperCase() + '</option>';
           }).join('') + '</select>' +
+          '<button class="tiny-btn" data-action="copy-logs">Copy all</button>' +
           '<button class="tiny-btn is-danger" data-action="clear-logs">Clear</button>' +
         '</div>' +
         '<div id="log-list" class="log-list">' + logListHTML() + '</div>' +
@@ -1660,6 +1704,10 @@
         break;
       }
 
+      case 'copy-logs':
+        await copyAllLogs();
+        break;
+
       case 'clear-logs':
         if (!await askConfirm('Clear the activity log?', 'All ' + state.logs.length + ' entries will be removed.')) break;
         pushUndo();
@@ -1813,7 +1861,11 @@
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
-  setInterval(tickQuotaChips, 30000);
+  setInterval(tickQuotaChips, 5000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) tickQuotaChips();
+  });
+  window.addEventListener('focus', tickQuotaChips);
 
   document.addEventListener('pointerdown', function (ev) {
     if (!quotaPicker) return;

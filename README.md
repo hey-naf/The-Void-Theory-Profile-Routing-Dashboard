@@ -195,13 +195,17 @@ Each group has a compact quota chip immediately left of **Idle / Working**.
 
 - Click the chip to open a custom iOS-style wheel picker with Hour, Minute and
   AM/PM columns. It scroll-snaps smoothly and has a highlighted centre band.
+  Hour scrolling is reduced by about 10% so it is still quick but less twitchy.
   Only a time is entered; the app stores the next occurrence internally.
 - A time later than the PC clock means today; an earlier time means tomorrow.
   For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.
 - Before the reset: `RESET 3:30 AM`. After it: `USAGE BACK · --:--` with a
   dashed border, ready for the next reset time.
-- The chip rechecks the PC clock every 30 seconds, so it changes without a page
-  reload. The stored time is per group and follows normal state save/export.
+- The chip rechecks the PC clock every 5 seconds and again whenever the tab is
+  focused, so it changes at the correct minute without a page reload. The
+  stored time is per group and follows normal state save/export.
+- When a saved reset time is reached, the Activity log gets one
+  `Quota reset reached … usage is back` entry for that group.
 
 ### Rail animations
 
@@ -308,7 +312,7 @@ Checkboxes are hidden by default.
 - **Import** — validates a JSON backup, confirms, replaces state, saves, and
   reloads stories.
 - **Profiles** — read-only drawer; edit on the board.
-- **Log** — read-only activity drawer; can clear the log.
+- **Log** — activity drawer; can copy all entries or clear the log.
 
 ---
 
