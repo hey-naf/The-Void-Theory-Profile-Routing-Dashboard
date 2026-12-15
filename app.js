@@ -28,6 +28,7 @@
   var MAX_UNDO = 50;
   var pendingTextUndo = null;      // captured on focus, committed on change
   var animOn = true;
+  var viewMode = 'compact';
   var ANIM_FILES = null;
   var animDataCache = Object.create(null);
   var railAnims = [];
@@ -39,6 +40,7 @@
   var suggestIndex = -1;
   var suggestBlurTimer = null;
   try { animOn = localStorage.getItem('profile-board-anim') !== 'off'; } catch (e) { /* blocked */ }
+  try { viewMode = localStorage.getItem('profile-board-view-mode') === 'preview' ? 'preview' : 'compact'; } catch (e) { /* blocked */ }
 
   /* ---------------- utilities ---------------- */
 
@@ -1225,6 +1227,18 @@
     b.setAttribute('aria-pressed', animOn ? 'true' : 'false');
   }
 
+  function renderViewModeButton() {
+    var b = document.getElementById('view-mode-btn');
+    if (!b) return;
+    var preview = viewMode === 'preview';
+    document.documentElement.classList.toggle('preview-mode', preview);
+    b.classList.toggle('is-on', preview);
+    b.querySelector('.view-mode-label').textContent = preview ? 'P' : 'C';
+    b.title = preview ? 'View: Preview — click for Compact' : 'View: Compact — click for Preview';
+    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-pressed', preview ? 'true' : 'false');
+  }
+
   function poolHTML() {
     return '<div class="drawer-head">' +
         '<button class="btn btn-icon close" data-action="close-drawer" aria-label="Close">' + I.close + '</button>' +
@@ -1428,6 +1442,14 @@
         renderAnimButton();
         renderBoard();
         toast(animOn ? 'Animations on' : 'Animations off', 'ok');
+        break;
+
+      case 'toggle-view-mode':
+        viewMode = viewMode === 'compact' ? 'preview' : 'compact';
+        try { localStorage.setItem('profile-board-view-mode', viewMode); }
+        catch (e) { /* storage blocked */ }
+        renderViewModeButton();
+        toast(viewMode === 'preview' ? 'Preview view' : 'Compact view', 'ok');
         break;
 
       case 'edit-quota': {
@@ -1952,11 +1974,13 @@
 
   Promise.all([loadState(), loadAnimManifest()]).then(function () {
     renderAnimButton();
+    renderViewModeButton();
     render();
   }).catch(function (e) {
     state = defaultState();
     log('system', 'Could not load saved data — started a fresh board.');
     renderAnimButton();
+    renderViewModeButton();
     render();
     toast('Could not load saved data', 'warn');
   });
