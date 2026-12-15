@@ -196,7 +196,9 @@ Each group has a compact quota chip immediately left of **Idle / Working**.
 - Click the chip to open a custom iOS-style wheel picker with Hour, Minute and
   AM/PM columns. It scroll-snaps smoothly and has a highlighted centre band.
   Hour scrolling is reduced by about 10% so it is still quick but less twitchy.
-  Only a time is entered; the app stores the next occurrence internally.
+  The minute column has six round options — `00, 10, 20, 30, 40, 50` — matching
+  the reset times Claude reports. Only a time is entered; the app stores the
+  next occurrence internally.
 - A time later than the PC clock means today; an earlier time means tomorrow.
   For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.
 - Before the reset: `RESET 3:30 AM`. After it: `USAGE BACK · --:--` with a

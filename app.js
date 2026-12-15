@@ -167,13 +167,18 @@
     });
   }
 
+  function qpSelectedValue(wheel) {
+    var items = wheel ? wheel.querySelectorAll('.qp-item') : [];
+    var item = items[qpSelectedIndex(wheel)];
+    return item ? item.getAttribute('data-value') : '';
+  }
+
   function qpClockFrom(root) {
-    var hourIdx = qpSelectedIndex(root.querySelector('[data-wheel="hour"]'));
-    var minuteIdx = qpSelectedIndex(root.querySelector('[data-wheel="minute"]'));
-    var ampmIdx = qpSelectedIndex(root.querySelector('[data-wheel="ampm"]'));
-    var h12 = hourIdx + 1;
-    var h24 = ampmIdx === 1 ? (h12 % 12) + 12 : h12 % 12;
-    return pad2(h24) + ':' + pad2(minuteIdx);
+    var h12 = Number(qpSelectedValue(root.querySelector('[data-wheel="hour"]')));
+    var minute = qpSelectedValue(root.querySelector('[data-wheel="minute"]'));
+    var ampm = qpSelectedValue(root.querySelector('[data-wheel="ampm"]'));
+    var h24 = ampm === 'PM' ? (h12 % 12) + 12 : h12 % 12;
+    return pad2(h24) + ':' + minute;
   }
 
   function closeQuotaPicker() {
@@ -188,12 +193,11 @@
     var clock = quotaExpired(row) ? '12:00' : (row.quotaReset || '12:00');
     var h = Number(clock.slice(0, 2));
     var hourIdx = (h % 12 || 12) - 1;
-    var minuteIdx = Number(clock.slice(3, 5));
+    var minuteIdx = Math.round(Number(clock.slice(3, 5)) / 10) % 6;
     var ampmIdx = h >= 12 ? 1 : 0;
     var hours = [];
     for (var i = 1; i <= 12; i++) hours.push(String(i));
-    var minutes = [];
-    for (var m = 0; m < 60; m++) minutes.push(pad2(m));
+    var minutes = ['00', '10', '20', '30', '40', '50'];
 
     var root = document.createElement('div');
     root.className = 'quota-picker';
