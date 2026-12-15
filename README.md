@@ -157,7 +157,9 @@ pages read the same data. The browser copy is a fallback, not the primary store.
 
 - **Add group** creates a row with a configurable number of parts.
 - Each slot holds one Chrome profile; `Idle`, `Working`, `Done` set the slot state.
-- **Batch Idle / Working** sets every assigned slot in that group.
+- **Batch Idle / Working** sets every assigned slot in that group. **Working**
+  stays lit whenever at least one assigned slot is `working`, even if other
+  parts are `done`.
 - Part numbers can be adjusted with the `+` / `−` controls.
 - Group completion is explicit and moves the group into the completed section.
 - **Profiles** opens the master pool drawer.
@@ -186,6 +188,19 @@ The board fetches `/api/stories` on load and offers suggestions inside each
   It never writes a story-stage override.
 - In `file://` mode the API is unavailable, so suggestions stay empty and the
   input remains a normal text field.
+
+### Quota reset chip
+
+Each group has a compact quota chip immediately left of **Idle / Working**.
+
+- Click the chip to open a local time picker. Only a time is entered; the app
+  stores the next occurrence internally.
+- A time later than the PC clock means today; an earlier time means tomorrow.
+  For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.
+- Before the reset: `RESET 3:30 AM`. After it: `USAGE BACK · --:--` with a
+  dashed border, ready for the next reset time.
+- The chip rechecks the PC clock every 30 seconds, so it changes without a page
+  reload. The stored time is per group and follows normal state save/export.
 
 ### Rail animations
 
@@ -621,3 +636,7 @@ After changing the board:
     `Unaudited.md`; it drops back to 02.
 24. Confirm story 20 shows `08 Chunks Rendered · 1/5` in its badge when one part
     MP4 exists against five part MD numbers.
+25. Mark one part `done` and another `working` in the same group; the **Working**
+    button stays lit.
+26. Click a quota chip, set a future time, and confirm `RESET …`. Set an expired
+    time in state and confirm `USAGE BACK · --:--` after reload.

@@ -460,6 +460,18 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 .dice-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper-2); }
 
+.quota-chip {
+  border: 1px solid var(--rule-strong); background: var(--paper-2); color: var(--ink);
+  padding: 4px 7px; font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.quota-chip:hover { background: var(--hover-surface); border-color: var(--ink-soft); }
+.quota-chip.is-expired { color: var(--muted); border-style: dashed; }
+.quota-input {
+  width: 108px; padding: 2px 4px; border: 1px solid var(--accent);
+  background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 10px;
+}
+
 /* Two-state batch switch: the filled colour tells you the group's mode at a glance. */
 .batch-switch { display: inline-flex; border: 1px solid var(--rule-strong); }
 .batch-switch button {

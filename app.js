@@ -75,6 +75,52 @@
     return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
 
+  function normalizeClock(value) {
+    var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(value || '').trim());
+    return m ? pad2(Number(m[1])) + ':' + pad2(Number(m[2])) : '';
+  }
+
+  function clock12(hhmm) {
+    var m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
+    if (!m) return '--:--';
+    var h = Number(m[1]);
+    var suffix = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12 || 12;
+    return h12 + ':' + m[2] + ' ' + suffix;
+  }
+
+  function nextQuotaAt(hhmm) {
+    var m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
+    if (!m) return 0;
+    var now = new Date();
+    var due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(m[1]), Number(m[2]), 0, 0);
+    if (due.getTime() <= now.getTime()) due.setDate(due.getDate() + 1);
+    return due.getTime();
+  }
+
+  function quotaExpired(row) {
+    if (!row || !row.quotaResetAt) return true;
+    return Date.now() >= Number(row.quotaResetAt);
+  }
+
+  function quotaText(row) {
+    if (!row || quotaExpired(row)) return 'USAGE BACK · --:--';
+    return 'RESET ' + clock12(row.quotaReset);
+  }
+
+  function tickQuotaChips() {
+    document.querySelectorAll('.quota-chip[data-row]').forEach(function (btn) {
+      var row = findRow(btn.getAttribute('data-row'));
+      if (!row) return;
+      var text = quotaText(row);
+      if (btn.textContent !== text) btn.textContent = text;
+      btn.classList.toggle('is-expired', quotaExpired(row));
+      btn.title = quotaExpired(row)
+        ? 'Usage is back — click to set the next local reset time'
+        : 'Quota resets at ' + clock12(row.quotaReset) + ' (local PC time) — click to edit';
+    });
+  }
+
   function svg(paths) {
     return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" ' +
       'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
@@ -344,6 +390,8 @@
         partCount: partCount,
         category: r.category === 'script' ? 'script' : 'video',
         notes: String(r.notes == null ? '' : r.notes).slice(0, 600),
+        quotaReset: normalizeClock(r.quotaReset),
+        quotaResetAt: Number(r.quotaResetAt) || 0,
         accent: accent,
         collapsed: !!r.collapsed,
         completed: !!r.completed,
@@ -811,6 +859,13 @@
     '</div>';
   }
 
+  function quotaChipHTML(row) {
+    var expired = quotaExpired(row);
+    return '<button type="button" class="quota-chip' + (expired ? ' is-expired' : '') +
+      '" data-action="edit-quota" data-row="' + esc(row.id) +
+      '" title="Click to set the local quota reset time">' + quotaText(row) + '</button>';
+  }
+
   function rowHTML(row) {
     var pct = progressOf(row);
     var done = donePartsOf(row);
@@ -821,12 +876,14 @@
     // One control sets every assigned slot in the group to the same mode.
     var assigned = row.slots.filter(function (s) { return !!s.profileId; });
     var uniform = assigned.length ? assigned[0].status : '';
+    var anyWorking = assigned.some(function (s) { return s.status === 'working'; });
     var isWorking = isWorkingRow(row);
     if (assigned.some(function (s) { return s.status !== uniform; })) uniform = '';
     var batchControl = '<div class="batch-switch" role="group" aria-label="Set all slots in this group">' +
       ['idle', 'working'].map(function (st) {
+        var isOn = st === 'working' ? anyWorking : uniform === 'idle';
         return '<button data-action="set-batch-status" data-status="' + st + '"' +
-          (uniform === st ? ' class="is-on"' : '') + '>' + STATUS_LABEL[st] + '</button>';
+          (isOn ? ' class="is-on"' : '') + '>' + STATUS_LABEL[st] + '</button>';
       }).join('') +
       '</div>';
 
@@ -842,7 +899,7 @@
 
     var launchBtn = (storageMode === 'file' && rowIndex(row) <= 5)
       ? '<button class="icon-btn launch-btn" data-action="launch-group" data-row="' + rid +
-        '" title="Launch the first 6 Chrome profiles in this group" aria-label="Launch group profiles">' +
+        '" title="Launch part-assigned Chrome profiles in this group" aria-label="Launch group profiles">' +
         I.launch + '</button>'
       : '';
 
@@ -861,7 +918,7 @@
             '<textarea data-field="notes" data-row="' + rid + '" data-orig="' + esc(row.notes) + '" ' +
               'maxlength="600" placeholder="Notes for this group (optional)">' + esc(row.notes) + '</textarea>' +
           '</details>' +
-          '<div class="foot-actions">' + batchControl + diceBtn + '</div>' +
+          '<div class="foot-actions">' + quotaChipHTML(row) + batchControl + diceBtn + '</div>' +
         '</div>';
     }
 
@@ -1091,6 +1148,7 @@
     renderDrawer();
     renderSaveChip();
     renderUndoButton();
+    tickQuotaChips();
     window.scrollTo(0, y);
     if (d && !d.classList.contains('hidden')) d.scrollTop = ds;
   }
@@ -1185,6 +1243,22 @@
         renderBoard();
         toast(animOn ? 'Animations on' : 'Animations off', 'ok');
         break;
+
+      case 'edit-quota': {
+        if (!c.row) break;
+        pushUndo();
+        var input = document.createElement('input');
+        input.type = 'time';
+        input.className = 'quota-input';
+        input.value = quotaExpired(c.row) ? '' : c.row.quotaReset;
+        input.setAttribute('data-quota-row', c.rowId || c.row.id);
+        input.setAttribute('aria-label', 'Quota reset time for ' + rowName(c.row));
+        input.title = 'Quota reset time (local PC time)';
+        el.replaceWith(input);
+        input.focus();
+        try { if (input.showPicker) input.showPicker(); } catch (e) { /* unsupported */ }
+        break;
+      }
 
       case 'launch-group': {
         el.disabled = true;
@@ -1473,6 +1547,20 @@
   function onChange(ev) {
     var el = ev.target;
 
+    if (el.getAttribute && el.getAttribute('data-quota-row')) {
+      var quotaRow = findRow(el.getAttribute('data-quota-row'));
+      var clock = normalizeClock(el.value);
+      if (quotaRow) {
+        quotaRow.quotaReset = clock;
+        quotaRow.quotaResetAt = clock ? nextQuotaAt(clock) : 0;
+        log('system', 'Quota reset for ' + rowName(quotaRow) + ' set to ' +
+          (clock ? clock12(clock) : 'cleared') + '.');
+        scheduleSave();
+      }
+      render();
+      return;
+    }
+
     if (el.tagName === 'SELECT' && el.getAttribute('data-action')) {
       var a = el.getAttribute('data-action');
       var c = ctxOf(el);
@@ -1612,6 +1700,14 @@
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
+  setInterval(tickQuotaChips, 30000);
+
+  document.addEventListener('focusout', function (ev) {
+    if (!ev.target || !ev.target.getAttribute || !ev.target.getAttribute('data-quota-row')) return;
+    setTimeout(function () {
+      if (document.activeElement !== ev.target) render();
+    }, 0);
+  });
 
   document.addEventListener('focusin', function (ev) {
     if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-field')) {
