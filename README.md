@@ -193,8 +193,9 @@ The board fetches `/api/stories` on load and offers suggestions inside each
 
 Each group has a compact quota chip immediately left of **Idle / Working**.
 
-- Click the chip to open a local time picker. Only a time is entered; the app
-  stores the next occurrence internally.
+- Click the chip to open a custom iOS-style wheel picker with Hour, Minute and
+  AM/PM columns. It scroll-snaps smoothly and has a highlighted centre band.
+  Only a time is entered; the app stores the next occurrence internally.
 - A time later than the PC clock means today; an earlier time means tomorrow.
   For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.
 - Before the reset: `RESET 3:30 AM`. After it: `USAGE BACK · --:--` with a
@@ -349,11 +350,12 @@ The scanner looks at filenames and folder names, never file contents:
 - Script files: `.md`, `.txt`, `.doc`, `.docx`, `.rtf`, excluding names matching
   instruction / style-lock / research / policy / template. Lock files are also
   excluded from ordinary script evidence.
-- Script audit: a script directly in the story root is **unaudited** (02),
-  even when named `Unaudited`. A script `.md` or `.docx` inside any folder whose
-  name contains `DEFAULT` is **audited** (03), as is a root script whose name
-  contains `audit`, `audited` or `auted` (for example `auted.md`). If both exist,
-  the audited copy wins.
+- Script audit: a script whose name contains `Unaudited` is always **unaudited**
+  (02), even inside a `DEFAULT` folder. Otherwise a script `.md` or `.docx`
+  inside any folder whose name contains `DEFAULT` is **audited** (03), as is a
+  root script whose name contains `audit`, `audited` or `auted` (for example
+  `auted.md`). If both audited and unaudited copies exist, the explicitly
+  unaudited name wins.
 - Chunks: `Part N` / `Chunk N` numbers found in `.md` files anywhere under the
   story folder.
 - Voiceovers: part `.zip` files with matching `Part N` numbers; the
@@ -388,6 +390,8 @@ Worked examples:
   **03 Audited Script**; matching part MD/ZIP files then lift it to 05.
 - A root `auted.md` or `audited.md` also counts as **03 Audited Script**.
   `Unaudited.md` stays at **02 Script Written**.
+- Story 23 has a `DEFAULT` copy named `... - Script - Unaudited.docx`, so it
+  stays at **02 Script Written** despite the folder.
 
 This is evidence-based, not authoritative. Manual overrides are the escape hatch.
 
@@ -640,3 +644,5 @@ After changing the board:
     button stays lit.
 26. Click a quota chip, set a future time, and confirm `RESET …`. Set an expired
     time in state and confirm `USAGE BACK · --:--` after reload.
+27. Confirm the picker has Hour / Minute / AM-PM wheels with a highlighted
+    centre band; setting `3:30 PM` saves as `15:30`.

@@ -35,6 +35,7 @@
   var suggestList = null;
   var suggestInput = null;
   var suggestMatches = [];
+  var quotaPicker = null;
   var suggestIndex = -1;
   var suggestBlurTimer = null;
   try { animOn = localStorage.getItem('profile-board-anim') !== 'off'; } catch (e) { /* blocked */ }
@@ -118,6 +119,143 @@
       btn.title = quotaExpired(row)
         ? 'Usage is back — click to set the next local reset time'
         : 'Quota resets at ' + clock12(row.quotaReset) + ' (local PC time) — click to edit';
+    });
+  }
+
+  var QP_ITEM_H = 34;
+
+  function qpItemsHTML(values) {
+    return '<div class="qp-spacer"></div>' + values.map(function (v) {
+      return '<button type="button" class="qp-item" data-value="' + esc(v) + '">' + esc(v) + '</button>';
+    }).join('') + '<div class="qp-spacer"></div>';
+  }
+
+  function qpSelectedIndex(wheel) {
+    if (!wheel) return 0;
+    var items = wheel.querySelectorAll('.qp-item');
+    var idx = Math.round(wheel.scrollTop / QP_ITEM_H);
+    return Math.max(0, Math.min(items.length - 1, idx));
+  }
+
+  function qpScrollTo(wheel, idx, smooth) {
+    if (!wheel) return;
+    var top = idx * QP_ITEM_H;
+    if (smooth && wheel.scrollTo) {
+      wheel.scrollTo({ top: top, behavior: 'smooth' });
+    } else {
+      var old = wheel.style.scrollBehavior;
+      wheel.style.scrollBehavior = 'auto';
+      wheel.scrollTop = top;
+      wheel.style.scrollBehavior = old;
+    }
+  }
+
+  function qpMarkSelected(root) {
+    root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
+      var idx = qpSelectedIndex(wheel);
+      Array.prototype.forEach.call(wheel.querySelectorAll('.qp-item'), function (item, i) {
+        item.classList.toggle('is-selected', i === idx);
+      });
+    });
+  }
+
+  function qpClockFrom(root) {
+    var hourIdx = qpSelectedIndex(root.querySelector('[data-wheel="hour"]'));
+    var minuteIdx = qpSelectedIndex(root.querySelector('[data-wheel="minute"]'));
+    var ampmIdx = qpSelectedIndex(root.querySelector('[data-wheel="ampm"]'));
+    var h12 = hourIdx + 1;
+    var h24 = ampmIdx === 1 ? (h12 % 12) + 12 : h12 % 12;
+    return pad2(h24) + ':' + pad2(minuteIdx);
+  }
+
+  function closeQuotaPicker() {
+    if (!quotaPicker) return;
+    if (quotaPicker.timer) clearTimeout(quotaPicker.timer);
+    if (quotaPicker.root && quotaPicker.root.parentNode) quotaPicker.root.parentNode.removeChild(quotaPicker.root);
+    quotaPicker = null;
+  }
+
+  function openQuotaPicker(row, anchor) {
+    closeQuotaPicker();
+    var clock = quotaExpired(row) ? '12:00' : (row.quotaReset || '12:00');
+    var h = Number(clock.slice(0, 2));
+    var hourIdx = (h % 12 || 12) - 1;
+    var minuteIdx = Number(clock.slice(3, 5));
+    var ampmIdx = h >= 12 ? 1 : 0;
+    var hours = [];
+    for (var i = 1; i <= 12; i++) hours.push(String(i));
+    var minutes = [];
+    for (var m = 0; m < 60; m++) minutes.push(pad2(m));
+
+    var root = document.createElement('div');
+    root.className = 'quota-picker';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', 'Quota reset time');
+    root.innerHTML =
+      '<div class="qp-title">Quota reset time</div>' +
+      '<div class="qp-wheels">' +
+        '<div class="qp-wheel" data-wheel="hour">' + qpItemsHTML(hours) + '</div>' +
+        '<div class="qp-wheel" data-wheel="minute">' + qpItemsHTML(minutes) + '</div>' +
+        '<div class="qp-wheel" data-wheel="ampm">' + qpItemsHTML(['AM', 'PM']) + '</div>' +
+        '<div class="qp-band" aria-hidden="true"></div>' +
+      '</div>' +
+      '<div class="qp-actions">' +
+        '<button type="button" data-qp="clear">Clear</button>' +
+        '<button type="button" data-qp="cancel">Cancel</button>' +
+        '<button type="button" data-qp="set" class="is-primary">Set</button>' +
+      '</div>';
+
+    var rect = anchor.getBoundingClientRect();
+    document.body.appendChild(root);
+    var left = Math.max(8, Math.min(window.innerWidth - root.offsetWidth - 8, rect.left));
+    var top = rect.bottom + 6;
+    if (top + root.offsetHeight > window.innerHeight - 8) top = Math.max(8, rect.top - root.offsetHeight - 6);
+    root.style.left = left + 'px';
+    root.style.top = top + 'px';
+
+    quotaPicker = { rowId: row.id, root: root, timer: null };
+
+    root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
+      wheel.addEventListener('scroll', function () {
+        if (!quotaPicker) return;
+        if (quotaPicker.timer) clearTimeout(quotaPicker.timer);
+        quotaPicker.timer = setTimeout(function () {
+          if (quotaPicker) qpMarkSelected(root);
+        }, 70);
+      });
+    });
+
+    root.addEventListener('click', function (ev) {
+      var item = ev.target.closest && ev.target.closest('.qp-item');
+      if (item) {
+        var wheel = item.parentElement;
+        var items = Array.prototype.slice.call(wheel.querySelectorAll('.qp-item'));
+        qpScrollTo(wheel, items.indexOf(item), true);
+        return;
+      }
+      var action = ev.target.closest && ev.target.closest('[data-qp]');
+      if (!action) return;
+      var kind = action.getAttribute('data-qp');
+      if (kind === 'cancel') { closeQuotaPicker(); return; }
+      var target = findRow(quotaPicker.rowId);
+      var clock = kind === 'clear' ? '' : qpClockFrom(root);
+      if (target) {
+        pushUndo();
+        target.quotaReset = clock;
+        target.quotaResetAt = clock ? nextQuotaAt(clock) : 0;
+        log('system', 'Quota reset for ' + rowName(target) + ' set to ' +
+          (clock ? clock12(clock) : 'cleared') + '.');
+        scheduleSave();
+      }
+      closeQuotaPicker();
+      render();
+    });
+
+    requestAnimationFrame(function () {
+      qpScrollTo(root.querySelector('[data-wheel="hour"]'), hourIdx, false);
+      qpScrollTo(root.querySelector('[data-wheel="minute"]'), minuteIdx, false);
+      qpScrollTo(root.querySelector('[data-wheel="ampm"]'), ampmIdx, false);
+      qpMarkSelected(root);
     });
   }
 
@@ -1245,18 +1383,7 @@
         break;
 
       case 'edit-quota': {
-        if (!c.row) break;
-        pushUndo();
-        var input = document.createElement('input');
-        input.type = 'time';
-        input.className = 'quota-input';
-        input.value = quotaExpired(c.row) ? '' : c.row.quotaReset;
-        input.setAttribute('data-quota-row', c.rowId || c.row.id);
-        input.setAttribute('aria-label', 'Quota reset time for ' + rowName(c.row));
-        input.title = 'Quota reset time (local PC time)';
-        el.replaceWith(input);
-        input.focus();
-        try { if (input.showPicker) input.showPicker(); } catch (e) { /* unsupported */ }
+        if (c.row) openQuotaPicker(c.row, el);
         break;
       }
 
@@ -1547,20 +1674,6 @@
   function onChange(ev) {
     var el = ev.target;
 
-    if (el.getAttribute && el.getAttribute('data-quota-row')) {
-      var quotaRow = findRow(el.getAttribute('data-quota-row'));
-      var clock = normalizeClock(el.value);
-      if (quotaRow) {
-        quotaRow.quotaReset = clock;
-        quotaRow.quotaResetAt = clock ? nextQuotaAt(clock) : 0;
-        log('system', 'Quota reset for ' + rowName(quotaRow) + ' set to ' +
-          (clock ? clock12(clock) : 'cleared') + '.');
-        scheduleSave();
-      }
-      render();
-      return;
-    }
-
     if (el.tagName === 'SELECT' && el.getAttribute('data-action')) {
       var a = el.getAttribute('data-action');
       var c = ctxOf(el);
@@ -1702,11 +1815,11 @@
   document.addEventListener('input', onInput);
   setInterval(tickQuotaChips, 30000);
 
-  document.addEventListener('focusout', function (ev) {
-    if (!ev.target || !ev.target.getAttribute || !ev.target.getAttribute('data-quota-row')) return;
-    setTimeout(function () {
-      if (document.activeElement !== ev.target) render();
-    }, 0);
+  document.addEventListener('pointerdown', function (ev) {
+    if (!quotaPicker) return;
+    if (quotaPicker.root.contains(ev.target)) return;
+    if (ev.target.closest && ev.target.closest('[data-action="edit-quota"]')) return;
+    closeQuotaPicker();
   });
 
   document.addEventListener('focusin', function (ev) {
@@ -1728,6 +1841,11 @@
       if (ev.key === 'ArrowUp') { ev.preventDefault(); moveSuggest(-1); return; }
       if (ev.key === 'Enter') { ev.preventDefault(); pickSuggest(suggestIndex); return; }
       if (ev.key === 'Escape') { ev.preventDefault(); hideSuggest(); return; }
+    }
+    if (ev.key === 'Escape' && quotaPicker) {
+      ev.preventDefault();
+      closeQuotaPicker();
+      return;
     }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
       var t = ev.target;
