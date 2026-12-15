@@ -221,7 +221,9 @@ A two-pane card:
 
 The header shows the completed count, in-progress count, and average
 progression. Each row shows the story number, title, numbered stage badge,
-12-segment meter, stage percentage, and an Auto/stage dropdown.
+12-segment meter, stage percentage, and an Auto/stage dropdown. At stage 08 the
+badge carries a `rendered/total` ratio: unique `Part N` numbers in part MP4
+filenames over unique `Part N` numbers in part `.md` files.
 
 On Auto, the 12 meter boxes are an evidence map, not a simple fill-up-to badge:
 each box is filled only when that stage has a positive signal. Blank means no
@@ -319,7 +321,7 @@ The scanner includes only folders matching `^(\d+)\.\s*(.+)$` with a number of
 | 05 | Voiceover’s Generated | Part ZIP voiceover packages match the chunk set. |
 | 06 | Lock File Generated | A `.md` or `.docx` with `lock` in its name exists in a `DEFAULT` folder. |
 | 07 | Video’s Generating | Home-page Working state, or inferred from rendered/exported output. |
-| 08 | Chunks Rendered | A video with "Part"/"Chunk" in its filename exists. |
+| 08 | Chunks Rendered | A video with "Part"/"Chunk" in its filename exists; badge shows rendered/total part numbers. |
 | 09 | Video Exported | A non-part video whose filename matches the story title exists. |
 | 10 | Draft thumbnails Generated | An image exists inside a `thumbnails` subfolder. |
 | 11 | Thumbnails Finalized | An image exists directly in the story root. |
@@ -617,3 +619,5 @@ After changing the board:
     Add an image inside `thumbnails/`; box 10 fills without filling box 11.
 23. Add a root `auted.md`; the story detects as 03. Rename it to
     `Unaudited.md`; it drops back to 02.
+24. Confirm story 20 shows `08 Chunks Rendered · 1/5` in its badge when one part
+    MP4 exists against five part MD numbers.

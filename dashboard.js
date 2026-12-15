@@ -449,6 +449,11 @@
     var selected = s.overrideStage == null ? '' : String(s.overrideStage);
     var meta = 'STAGE ' + pad2(s.stage) + ' / ' + pad2(STAGE_COUNT) + ' · ' + s.progress + '%';
     if (s.overrideStage != null) meta += ' · MANUAL';
+    var partRatio = '';
+    if (s.stage === 8 && s.counts && s.counts.chunks) {
+      partRatio = ' · <b>' + (s.counts.renderedParts || s.counts.parts || 0) +
+        '/' + s.counts.chunks + '</b>';
+    }
     var picking = selectionMode
       ? '<label class="story-pick" title="Select story ' + s.number + '">' +
           '<input type="checkbox" data-story-pick="' + esc(s.id) + '"' +
@@ -465,7 +470,7 @@
         '<div class="story-top">' +
           '<span class="story-title" title="' + esc(s.folder) + '">' + esc(s.title) + '</span>' +
           '<span class="story-stage stage-badge stage-badge-' + s.stage + '">' +
-            pad2(s.stage) + ' ' + esc(s.stageName) + '</span>' +
+            pad2(s.stage) + ' ' + esc(s.stageName) + partRatio + '</span>' +
         '</div>' +
         '<div class="story-sub">' + stageMeter(s) + '<span>' + meta + '</span></div>' +
       '</div>' +

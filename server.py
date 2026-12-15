@@ -102,12 +102,13 @@ def in_default_folder(rel):
 def detect_stage(files, title=""):
     counts = {
         "script": 0, "audit": 0, "chunks": 0, "voiceovers": 0,
-        "audio": 0, "parts": 0, "finalVideo": 0, "lockFiles": 0,
+        "audio": 0, "parts": 0, "renderedParts": 0, "finalVideo": 0, "lockFiles": 0,
         "draftThumbnails": 0, "finalThumbnails": 0,
         "thumbnails": 0, "images": 0,
     }
     chunk_numbers = set()
     zip_numbers = set()
+    rendered_part_numbers = set()
     final_videos = 0
     part_videos = 0
     audited_scripts = 0
@@ -145,12 +146,18 @@ def detect_stage(files, title=""):
         if ext in VIDEO_EXTS:
             if "part" in lower or "chunk" in lower:
                 part_videos += 1
+                nums = PART_RE.findall(lower)
+                if nums:
+                    rendered_part_numbers.update(int(n) for n in nums)
+                else:
+                    rendered_part_numbers.add("file-%d" % part_videos)
             elif title_matches(name, title):
                 final_videos += 1
 
     counts["chunks"] = len(chunk_numbers)
     counts["voiceovers"] = len(zip_numbers)
-    counts["parts"] = part_videos
+    counts["parts"] = len(rendered_part_numbers) if rendered_part_numbers else part_videos
+    counts["renderedParts"] = counts["parts"]
     counts["finalVideo"] = final_videos
     counts["audit"] = audited_scripts
     counts["thumbnails"] = counts["finalThumbnails"]
