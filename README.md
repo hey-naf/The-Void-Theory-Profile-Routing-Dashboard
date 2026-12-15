@@ -156,6 +156,7 @@ pages read the same data. The browser copy is a fallback, not the primary store.
 ### Main interactions
 
 - **Add group** creates a row with a configurable number of parts.
+- Row spacing is compact so all five expanded groups fit at 1920×1080.
 - Each slot holds one Chrome profile; `Idle`, `Working`, `Done` set the slot state.
 - **Batch Idle / Working** sets every assigned slot in that group. **Working**
   stays lit whenever at least one assigned slot is `working`, even if other
