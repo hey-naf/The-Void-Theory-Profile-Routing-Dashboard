@@ -40,7 +40,10 @@
   var suggestIndex = -1;
   var suggestBlurTimer = null;
   try { animOn = localStorage.getItem('profile-board-anim') !== 'off'; } catch (e) { /* blocked */ }
-  try { viewMode = localStorage.getItem('profile-board-view-mode') === 'preview' ? 'preview' : 'compact'; } catch (e) { /* blocked */ }
+  try {
+    var savedView = localStorage.getItem('profile-board-view-mode');
+    viewMode = (savedView === 'expanded' || savedView === 'preview') ? 'expanded' : 'compact';
+  } catch (e) { /* blocked */ }
 
   /* ---------------- utilities ---------------- */
 
@@ -1230,13 +1233,13 @@
   function renderViewModeButton() {
     var b = document.getElementById('view-mode-btn');
     if (!b) return;
-    var preview = viewMode === 'preview';
-    document.documentElement.classList.toggle('preview-mode', preview);
-    b.classList.toggle('is-on', preview);
-    b.querySelector('.view-mode-label').textContent = preview ? 'P' : 'C';
-    b.title = preview ? 'View: Preview — click for Compact' : 'View: Compact — click for Preview';
+    var expanded = viewMode === 'expanded';
+    document.documentElement.classList.toggle('expanded-mode', expanded);
+    b.classList.toggle('is-on', expanded);
+    b.querySelector('.view-mode-label').textContent = expanded ? 'E' : 'C';
+    b.title = expanded ? 'View: Expanded — click for Compact' : 'View: Compact — click for Expanded';
     b.setAttribute('aria-label', b.title);
-    b.setAttribute('aria-pressed', preview ? 'true' : 'false');
+    b.setAttribute('aria-pressed', expanded ? 'true' : 'false');
   }
 
   function poolHTML() {
@@ -1445,11 +1448,11 @@
         break;
 
       case 'toggle-view-mode':
-        viewMode = viewMode === 'compact' ? 'preview' : 'compact';
+        viewMode = viewMode === 'compact' ? 'expanded' : 'compact';
         try { localStorage.setItem('profile-board-view-mode', viewMode); }
         catch (e) { /* storage blocked */ }
         renderViewModeButton();
-        toast(viewMode === 'preview' ? 'Preview view' : 'Compact view', 'ok');
+        toast(viewMode === 'expanded' ? 'Expanded view' : 'Compact view', 'ok');
         break;
 
       case 'edit-quota': {

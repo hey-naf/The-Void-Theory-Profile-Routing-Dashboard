@@ -224,7 +224,7 @@ html.lan-mode #lan-warning { display: block !important; }
 
 /* ---------- Rows ---------- */
 
-#board { padding: 4px 0 3px; display: flex; flex-direction: column; gap: 5px; }
+#board { padding: 6px 0 5px; display: flex; flex-direction: column; gap: 6px; }
 
 .row-card {
   display: grid; grid-template-columns: 46px 1fr;
@@ -264,11 +264,11 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 .row-rail .rail-tag { margin-top: 3px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--muted); writing-mode: vertical-rl; }
 
-.rail-anim { margin-top: auto; margin-bottom: 4px; width: 28px; height: 28px; opacity: .95; }
+.rail-anim { margin-top: auto; margin-bottom: 5px; width: 30px; height: 30px; opacity: .95; }
 .rail-anim svg { display: block; width: 100%; height: 100%; }
 .row-card.is-collapsed .rail-anim { display: none; }
 
-.row-main { min-width: 0; padding: 4px 10px 5px; }
+.row-main { min-width: 0; padding: 5px 10px 6px; }
 
 .row-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
@@ -322,7 +322,7 @@ html.lan-mode #lan-warning { display: block !important; }
 
 .row-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
-  margin: 2px 0 3px; padding: 1px 0;
+  margin: 3px 0 4px; padding: 2px 0;
   border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
 }
 .progress-wrap { display: flex; align-items: center; gap: 8px; min-width: 180px; flex: 1; max-width: 400px; }
@@ -347,7 +347,7 @@ html.lan-mode #lan-warning { display: block !important; }
   background: var(--paper-2);
   border: 1px solid var(--rule);
   border-left: 3px solid var(--idle);
-  padding: 2px 5px;
+  padding: 3px 5px;
   transition: border-color .14s ease, transform .14s ease, background .14s ease;
 }
 .slot-card:hover { background: var(--card-hover); border-color: var(--rule-strong); border-left-color: var(--idle); transform: translateY(-1px); }
@@ -430,7 +430,7 @@ html.lan-mode #lan-warning { display: block !important; }
 
 .row-foot {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-  margin-top: 2px; padding-top: 2px;
+  margin-top: 3px; padding-top: 3px;
   border-top: 1px solid var(--rule);
 }
 .slot-addrow { display: flex; gap: 5px; }
@@ -542,16 +542,18 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 .foot b { color: var(--ink); }
 
-/* Preview view: ultra-tight overview with no bottom scroll. */
-html.preview-mode #board { padding-bottom: 0; }
-html.preview-mode .row-foot,
-html.preview-mode .slot-email,
-html.preview-mode .rail-anim,
-html.preview-mode .foot { display: none; }
-html.preview-mode .row-meta { margin: 1px 0 2px; padding: 0; }
-html.preview-mode .slots { gap: 3px; }
-html.preview-mode .slot-card { padding: 1px 5px; }
-html.preview-mode .row-card { border-top-width: 2px; }
+/* Expanded view: original roomy layout; group 5 may need scrolling. */
+html.expanded-mode #board { padding: 10px 0 8px; gap: 9px; }
+html.expanded-mode .row-rail { padding-top: 10px; }
+html.expanded-mode .row-num { font-size: 19px; }
+html.expanded-mode .row-rail .rail-tag { margin-top: 5px; }
+html.expanded-mode .rail-anim { margin-bottom: 8px; width: 36px; height: 36px; }
+html.expanded-mode .row-main { padding: 7px 11px 8px; }
+html.expanded-mode .row-meta { margin: 5px 0 6px; padding: 4px 0; }
+html.expanded-mode .slots { gap: 5px; }
+html.expanded-mode .slot-card { padding: 5px 6px; }
+html.expanded-mode .row-foot { margin-top: 6px; padding-top: 6px; }
+html.expanded-mode .row-card { border-top-width: 3px; }
 
 /* ---------- Drawer ---------- */
 
