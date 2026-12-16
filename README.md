@@ -204,10 +204,9 @@ Each group has a compact quota chip immediately left of **Idle / Working**.
   with a curved 3D drum transform, and the selected time is shown in a large
   readout below the wheels.
   One mouse wheel notch moves exactly one visible value in the hour and minute
-  columns, skipping the blank wrap row. Wheels also support drag gestures.
-  The hour and minute columns are
-  circular, repeating `01–12` and `00, 10, 20, 30, 40, 50` with one blank line
-  at each wrap point (`12 / 01` and `50 / 00`) so selection wraps smoothly.
+  columns, skipping the blank end row. Wheels also support drag gestures.
+  Circular looping is currently disabled: `01–12` and `00, 10, 20, 30, 40, 50`
+  are single non-wrapping sequences with one blank row after `12` and `50`.
   Only a time is entered; the app stores the next occurrence internally.
 - A time later than the PC clock means today; an earlier time means tomorrow.
   For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.

@@ -141,7 +141,7 @@
   var QP_PAD = (QP_HEIGHT - QP_ROW) / 2;
   var QP_STEP = 18;
   var QP_RADIUS = QP_ROW / ((QP_STEP * Math.PI) / 180);
-  var QP_CYCLES = 5;
+  var QP_CYCLES = 1;
 
   function qpItemsHTML(values, cycles, gapValue) {
     var html = '<div class="qp-spacer"></div>';
@@ -417,10 +417,8 @@
     var hours = [];
     for (var i = 1; i <= 12; i++) hours.push(String(i));
     var minutes = ['00', '10', '20', '30', '40', '50'];
-    var hourCycle = hours.length + 1;
-    var minuteCycle = minutes.length + 1;
-    var hourIdx = 2 * hourCycle + (h % 12 || 12) - 1;
-    var minuteIdx = 2 * minuteCycle + (Math.round(Number(clock.slice(3, 5)) / 10) % 6);
+    var hourIdx = (h % 12 || 12) - 1;
+    var minuteIdx = Math.round(Number(clock.slice(3, 5)) / 10) % 6;
     var ampmIdx = h >= 12 ? 1 : 0;
 
     var root = document.createElement('div');
@@ -430,9 +428,9 @@
     root.innerHTML =
       '<div class="qp-title">Quota reset time</div>' +
       '<div class="qp-wheels">' +
-        '<div class="qp-wheel" data-wheel="hour" data-cycle-length="' + hourCycle + '">' +
+        '<div class="qp-wheel" data-wheel="hour">' +
           qpItemsHTML(hours, QP_CYCLES, '12') + '</div>' +
-        '<div class="qp-wheel" data-wheel="minute" data-cycle-length="' + minuteCycle + '">' +
+        '<div class="qp-wheel" data-wheel="minute">' +
           qpItemsHTML(minutes, QP_CYCLES, '50') + '</div>' +
         '<div class="qp-wheel" data-wheel="ampm">' + qpItemsHTML(['AM', 'PM'], 1) + '</div>' +
         '<div class="qp-band" aria-hidden="true"></div>' +
