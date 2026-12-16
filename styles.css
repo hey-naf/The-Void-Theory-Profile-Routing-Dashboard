@@ -495,7 +495,7 @@ html.lan-mode #lan-warning { display: block !important; }
 }
 .qp-wheel {
   position: relative; z-index: 1; cursor: grab; perspective: 520px;
-  height: 220px; overflow-y: auto; scroll-snap-type: y mandatory;
+  height: 220px; overflow-y: auto; scroll-snap-type: none;
   scroll-behavior: auto; scrollbar-width: none; overscroll-behavior: contain;
   touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-overflow-scrolling: touch;

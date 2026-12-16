@@ -158,7 +158,7 @@
   }
 
   function qpWheelState(wheel) {
-    if (!wheel._qp) wheel._qp = { lo: 0, hi: -1, frame: 0, glide: 0 };
+    if (!wheel._qp) wheel._qp = { lo: 0, hi: -1, frame: 0, glide: 0, goal: -1, selected: -1 };
     return wheel._qp;
   }
 
@@ -207,20 +207,23 @@
     }
     st.lo = lo;
     st.hi = hi;
-    if (root) qpMarkSelected(root);
+    qpMarkWheelSelected(root, wheel);
   }
 
   function qpGlideTo(root, wheel, idx) {
     if (!wheel) return;
     qpInterrupt(wheel);
-    var target = qpWrapIndex(wheel, idx) * QP_ROW;
+    var st = qpWheelState(wheel);
+    var row = qpWrapIndex(wheel, idx);
+    st.goal = row;
+    var target = row * QP_ROW;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
       wheel.scrollTop = target;
+      st.goal = -1;
       qpPaintWheel(root, wheel);
       return;
     }
-    var st = qpWheelState(wheel);
     var start = wheel.scrollTop;
     var started = performance.now();
     var duration = 320;
@@ -234,6 +237,7 @@
         st.glide = requestAnimationFrame(frame);
       } else {
         st.glide = 0;
+        st.goal = -1;
         wheel.style.scrollSnapType = '';
       }
     }
@@ -246,6 +250,7 @@
     if (!cycle) return;
     var idx = qpWrapIndex(wheel, qpSelectedIndex(wheel));
     if (idx !== qpSelectedIndex(wheel)) {
+      qpWheelState(wheel).goal = -1;
       qpScrollTo(wheel, idx, false);
       qpPaintWheel(wheel.closest('.quota-picker'), wheel);
     }
@@ -262,6 +267,7 @@
     wheel.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
       qpInterrupt(wheel);
+      qpWheelState(wheel).goal = -1;
       dragging = true;
       moved = false;
       startY = ev.clientY;
@@ -341,14 +347,11 @@
   }
 
   function qpEnableNotches(root, wheel, steps) {
-    var lastStep = 0;
     wheel.addEventListener('wheel', function (ev) {
       ev.preventDefault();
-      var now = Date.now();
-      if (now - lastStep < 110) return;
-      lastStep = now;
+      var st = qpWheelState(wheel);
       var items = wheel.querySelectorAll('.qp-item');
-      var idx = qpNearestValueIndex(wheel);
+      var idx = st.goal >= 0 ? st.goal : qpNearestValueIndex(wheel);
       var dir = ev.deltaY > 0 ? 1 : -1;
       var moved = 0;
       while (moved < steps) {
@@ -356,22 +359,31 @@
         if (idx < 0 || idx >= items.length) return;
         if (!items[idx].classList.contains('qp-gap')) moved++;
       }
-      qpGlideTo(root, wheel, qpWrapIndex(wheel, idx));
+      qpGlideTo(root, wheel, idx);
     }, { passive: false });
   }
 
-  function qpMarkSelected(root) {
-    root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
-      var idx = qpNearestValueIndex(wheel);
-      Array.prototype.forEach.call(wheel.querySelectorAll('.qp-item'), function (item, i) {
-        item.classList.toggle('is-selected', i === idx);
-      });
+  function qpMarkWheelSelected(root, wheel) {
+    var st = qpWheelState(wheel);
+    var idx = qpNearestValueIndex(wheel);
+    if (st.selected === idx) return;
+    st.selected = idx;
+    Array.prototype.forEach.call(wheel.querySelectorAll('.qp-item'), function (item, i) {
+      item.classList.toggle('is-selected', i === idx);
     });
+    if (root) qpUpdateOutput(root);
+  }
+
+  function qpUpdateOutput(root) {
     var out = root.querySelector('.qp-output');
-    if (out) {
-      var parts = clock12(qpClockFrom(root)).split(' ');
-      out.innerHTML = esc(parts[0]) + ' <span>' + esc(parts[1] || '') + '</span>';
-    }
+    if (!out) return;
+    var parts = clock12(qpClockFrom(root)).split(' ');
+    out.innerHTML = esc(parts[0]) + ' <span>' + esc(parts[1] || '') + '</span>';
+  }
+
+  function qpMarkSelected(root) {
+    root.querySelectorAll('.qp-wheel').forEach(function (wheel) { qpMarkWheelSelected(root, wheel); });
+    qpUpdateOutput(root);
   }
 
   function qpSelectedValue(wheel) {
