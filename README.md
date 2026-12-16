@@ -172,10 +172,11 @@ pages read the same data. The browser copy is a fallback, not the primary store.
 - **Save now / Export / Import** operate on the full state.
 - **Undo** uses serialized state snapshots; `Ctrl/Cmd+Z` also works outside inputs.
 - **Search / Filter** filter visible groups.
-- **Launch group** appears only on the first five groups. It opens only the
-  assigned Chrome profiles that have a part/chapter number; profiles without a
-  part are skipped. It does not pass a URL, so Chrome uses each profile’s own
-  startup behaviour.
+- Two **launch** buttons appear only on the first five groups. The arrow opens
+  only assigned profiles marked `working` with a part/chapter number; the
+  grid-and-arrow opens every assigned profile regardless of status or part.
+  Neither passes a URL, so Chrome uses each profile’s own startup behaviour.
+- Slots marked `done` show a green circular SVG tick beside the part chip.
 - **Theme** toggles `html.dark` and stores `profile-board-theme`.
 
 ### Video title suggestions
@@ -201,9 +202,10 @@ Each group has a compact quota chip immediately left of **Idle / Working**.
 - Click the chip to open a custom iOS-style wheel picker with Hour, Minute and
   AM/PM columns. It scroll-snaps smoothly and has a highlighted centre band.
   Hour scrolling is reduced by about 10% so it is still quick but less twitchy.
-  The minute column has six round options — `00, 10, 20, 30, 40, 50` — matching
-  the reset times Claude reports. Only a time is entered; the app stores the
-  next occurrence internally.
+  Wheels support mouse wheel and drag gestures. The hour and minute columns are
+  circular, repeating `01–12` and `00, 10, 20, 30, 40, 50` with one blank line
+  at each wrap point (`12 / 01` and `50 / 00`) so selection wraps smoothly.
+  Only a time is entered; the app stores the next occurrence internally.
 - A time later than the PC clock means today; an earlier time means tomorrow.
   For example, `3:30 AM` set at `10:20 PM` is treated as tomorrow.
 - Before the reset: `RESET 3:30 AM`. After it: `USAGE BACK · --:--` with a

@@ -136,11 +136,77 @@
   }
 
   var QP_ITEM_H = 34;
+  var QP_CYCLES = 5;
 
-  function qpItemsHTML(values) {
-    return '<div class="qp-spacer"></div>' + values.map(function (v) {
-      return '<button type="button" class="qp-item" data-value="' + esc(v) + '">' + esc(v) + '</button>';
-    }).join('') + '<div class="qp-spacer"></div>';
+  function qpItemsHTML(values, cycles, gapValue) {
+    var html = '<div class="qp-spacer"></div>';
+    for (var c = 0; c < (cycles || 1); c++) {
+      html += values.map(function (v) {
+        return '<button type="button" class="qp-item" data-value="' + esc(v) + '">' + esc(v) + '</button>';
+      }).join('');
+      if (gapValue !== undefined && gapValue !== null) {
+        html += '<button type="button" class="qp-item qp-gap" data-value="' + esc(gapValue) +
+          '" disabled aria-hidden="true">&nbsp;</button>';
+      }
+    }
+    return html + '<div class="qp-spacer"></div>';
+  }
+
+  function qpWrapWheel(wheel) {
+    if (!wheel || wheel.classList.contains('is-dragging')) return;
+    var cycle = Number(wheel.getAttribute('data-cycle-length') || 0);
+    if (!cycle) return;
+    var count = wheel.querySelectorAll('.qp-item').length;
+    var idx = qpSelectedIndex(wheel);
+    if (idx < cycle) qpScrollTo(wheel, idx + cycle * 2, false);
+    else if (idx >= count - cycle) qpScrollTo(wheel, idx - cycle * 2, false);
+  }
+
+  function qpEnableDrag(root, wheel) {
+    var dragging = false;
+    var moved = false;
+    var startY = 0;
+    var startScroll = 0;
+    var oldBehavior = '';
+
+    wheel.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startY = ev.clientY;
+      startScroll = wheel.scrollTop;
+      oldBehavior = wheel.style.scrollBehavior;
+      wheel.style.scrollBehavior = 'auto';
+      wheel.classList.add('is-dragging');
+      try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* unsupported */ }
+    });
+
+    wheel.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      var dy = ev.clientY - startY;
+      if (Math.abs(dy) > 3) {
+        moved = true;
+        ev.preventDefault();
+        wheel.scrollTop = startScroll - dy;
+      }
+    });
+
+    function endDrag(ev) {
+      if (!dragging) return;
+      dragging = false;
+      wheel.classList.remove('is-dragging');
+      wheel.style.scrollBehavior = oldBehavior;
+      try { wheel.releasePointerCapture(ev.pointerId); } catch (e) { /* unsupported */ }
+      qpWrapWheel(wheel);
+      qpScrollTo(wheel, qpNearestValueIndex(wheel), true);
+      qpMarkSelected(root);
+      if (moved && quotaPicker) {
+        quotaPicker.dragBlocked = true;
+        setTimeout(function () { if (quotaPicker) quotaPicker.dragBlocked = false; }, 80);
+      }
+    }
+    wheel.addEventListener('pointerup', endDrag);
+    wheel.addEventListener('pointercancel', endDrag);
   }
 
   function qpSelectedIndex(wheel) {
@@ -148,6 +214,18 @@
     var items = wheel.querySelectorAll('.qp-item');
     var idx = Math.round(wheel.scrollTop / QP_ITEM_H);
     return Math.max(0, Math.min(items.length - 1, idx));
+  }
+
+  function qpNearestValueIndex(wheel) {
+    var idx = qpSelectedIndex(wheel);
+    var items = wheel ? wheel.querySelectorAll('.qp-item') : [];
+    if (!items.length) return idx;
+    if (!items[idx].classList.contains('qp-gap')) return idx;
+    for (var d = 1; d < items.length; d++) {
+      if (items[idx - d] && !items[idx - d].classList.contains('qp-gap')) return idx - d;
+      if (items[idx + d] && !items[idx + d].classList.contains('qp-gap')) return idx + d;
+    }
+    return idx;
   }
 
   function qpScrollTo(wheel, idx, smooth) {
@@ -165,7 +243,7 @@
 
   function qpMarkSelected(root) {
     root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
-      var idx = qpSelectedIndex(wheel);
+      var idx = qpNearestValueIndex(wheel);
       Array.prototype.forEach.call(wheel.querySelectorAll('.qp-item'), function (item, i) {
         item.classList.toggle('is-selected', i === idx);
       });
@@ -174,7 +252,7 @@
 
   function qpSelectedValue(wheel) {
     var items = wheel ? wheel.querySelectorAll('.qp-item') : [];
-    var item = items[qpSelectedIndex(wheel)];
+    var item = items[qpNearestValueIndex(wheel)];
     return item ? item.getAttribute('data-value') : '';
   }
 
@@ -197,12 +275,14 @@
     closeQuotaPicker();
     var clock = quotaExpired(row) ? '12:00' : (row.quotaReset || '12:00');
     var h = Number(clock.slice(0, 2));
-    var hourIdx = (h % 12 || 12) - 1;
-    var minuteIdx = Math.round(Number(clock.slice(3, 5)) / 10) % 6;
-    var ampmIdx = h >= 12 ? 1 : 0;
     var hours = [];
     for (var i = 1; i <= 12; i++) hours.push(String(i));
     var minutes = ['00', '10', '20', '30', '40', '50'];
+    var hourCycle = hours.length + 1;
+    var minuteCycle = minutes.length + 1;
+    var hourIdx = 2 * hourCycle + (h % 12 || 12) - 1;
+    var minuteIdx = 2 * minuteCycle + (Math.round(Number(clock.slice(3, 5)) / 10) % 6);
+    var ampmIdx = h >= 12 ? 1 : 0;
 
     var root = document.createElement('div');
     root.className = 'quota-picker';
@@ -211,9 +291,11 @@
     root.innerHTML =
       '<div class="qp-title">Quota reset time</div>' +
       '<div class="qp-wheels">' +
-        '<div class="qp-wheel" data-wheel="hour">' + qpItemsHTML(hours) + '</div>' +
-        '<div class="qp-wheel" data-wheel="minute">' + qpItemsHTML(minutes) + '</div>' +
-        '<div class="qp-wheel" data-wheel="ampm">' + qpItemsHTML(['AM', 'PM']) + '</div>' +
+        '<div class="qp-wheel" data-wheel="hour" data-cycle-length="' + hourCycle + '">' +
+          qpItemsHTML(hours, QP_CYCLES, '12') + '</div>' +
+        '<div class="qp-wheel" data-wheel="minute" data-cycle-length="' + minuteCycle + '">' +
+          qpItemsHTML(minutes, QP_CYCLES, '50') + '</div>' +
+        '<div class="qp-wheel" data-wheel="ampm">' + qpItemsHTML(['AM', 'PM'], 1) + '</div>' +
         '<div class="qp-band" aria-hidden="true"></div>' +
       '</div>' +
       '<div class="qp-actions">' +
@@ -234,12 +316,15 @@
 
     root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
       wheel.addEventListener('scroll', function () {
-        if (!quotaPicker) return;
+        if (!quotaPicker || wheel.classList.contains('is-dragging')) return;
         if (quotaPicker.timer) clearTimeout(quotaPicker.timer);
         quotaPicker.timer = setTimeout(function () {
-          if (quotaPicker) qpMarkSelected(root);
+          if (!quotaPicker) return;
+          qpWrapWheel(wheel);
+          qpMarkSelected(root);
         }, 70);
       });
+      qpEnableDrag(root, wheel);
     });
 
     var hourWheel = root.querySelector('[data-wheel="hour"]');
@@ -249,6 +334,7 @@
     }, { passive: false });
 
     root.addEventListener('click', function (ev) {
+      if (quotaPicker && quotaPicker.dragBlocked) return;
       var item = ev.target.closest && ev.target.closest('.qp-item');
       if (item) {
         var wheel = item.parentElement;
@@ -303,6 +389,11 @@
     note: svg('<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
     layer: svg('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
     launch: svg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h4"/>'),
+    launchAll: svg('<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><path d="M14 17h7M18 14l3 3-3 3"/>'),
+    doneTick: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">' +
+      '<circle cx="8" cy="8" r="7" fill="var(--done)"></circle>' +
+      '<path d="M4.6 8.1l2.2 2.2 4.7-5" fill="none" stroke="var(--paper-2)" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     warn: svg('<path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5M12 17h.01"/>')
   };
 
@@ -1028,6 +1119,7 @@
         '<span class="slot-name" title="' + esc(p.name) + '">' + esc(p.name || 'Unnamed profile') + '</span>' +
         '<span class="part-chip' + (slot.part == null ? ' is-none' : '') + '">' +
           (slot.part == null ? '&mdash;' : 'P' + slot.part) + '</span>' +
+        (slot.status === 'done' && p ? '<span class="done-tick" title="Done">' + I.doneTick + '</span>' : '') +
         '<button class="slot-more" data-action="slot-more" title="Show controls" aria-label="Show controls">' + I.chevron + '</button>' +
         '<span class="slot-email' + (p.email ? '' : ' is-none') + '" title="' + esc(p.email) + '">' +
           esc(p.email || 'no address') + '</span>' +
@@ -1088,9 +1180,14 @@
       '</svg></button>';
 
     var launchBtn = (storageMode === 'file' && rowIndex(row) <= 5)
-      ? '<button class="icon-btn launch-btn" data-action="launch-group" data-row="' + rid +
-        '" title="Launch part-assigned Chrome profiles in this group" aria-label="Launch group profiles">' +
-        I.launch + '</button>'
+      ? '<span class="launch-tools">' +
+          '<button class="icon-btn launch-btn" data-action="launch-group" data-mode="working" data-row="' + rid +
+            '" title="Launch only working profiles in this group" aria-label="Launch working profiles">' +
+            I.launch + '</button>' +
+          '<button class="icon-btn launch-all-btn" data-action="launch-group" data-mode="all" data-row="' + rid +
+            '" title="Launch every assigned profile in this group" aria-label="Launch all profiles">' +
+            I.launchAll + '</button>' +
+        '</span>'
       : '';
 
     var slotsHTML = '';
@@ -1397,18 +1494,20 @@
     toast(ok ? 'Gmail address copied' : 'Copy blocked by the browser', ok ? 'ok' : 'warn');
   }
 
-  async function launchGroup(row, rowId) {
+  async function launchGroup(row, rowId, mode) {
     if (!row || !rowId) return;
+    mode = mode === 'all' ? 'all' : 'working';
     try {
       var res = await fetch(LAUNCH_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: rowId })
+        body: JSON.stringify({ id: rowId, mode: mode })
       });
       var data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'launch failed');
-      log('row', 'Launched ' + data.count + ' Chrome profiles in ' + rowName(row) + '.');
-      toast('Launched ' + data.count + ' profiles', 'ok');
+      var label = mode === 'all' ? 'all assigned' : 'working';
+      log('row', 'Launched ' + data.count + ' ' + label + ' Chrome profiles in ' + rowName(row) + '.');
+      toast('Launched ' + data.count + ' ' + label + ' profiles', 'ok');
     } catch (e) {
       toast('Launch failed: ' + (e.message || 'local server needed'), 'error');
     }
@@ -1462,7 +1561,7 @@
 
       case 'launch-group': {
         el.disabled = true;
-        await launchGroup(c.row, c.rowId);
+        await launchGroup(c.row, c.rowId, el.getAttribute('data-mode'));
         setTimeout(function () { el.disabled = false; }, 1200);
         break;
       }

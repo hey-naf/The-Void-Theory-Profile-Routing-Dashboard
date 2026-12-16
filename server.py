@@ -236,7 +236,7 @@ def load_board_state():
     return data
 
 
-def group_launch_plan(data, group_id, limit=LAUNCH_LIMIT):
+def group_launch_plan(data, group_id, limit=LAUNCH_LIMIT, statuses=None, require_part=True):
     profiles = {str(p.get("id")): p for p in data.get("profiles", []) if isinstance(p, dict)}
     row = next((r for r in data.get("rows", []) if isinstance(r, dict) and str(r.get("id")) == str(group_id)), None)
     if not row:
@@ -249,13 +249,16 @@ def group_launch_plan(data, group_id, limit=LAUNCH_LIMIT):
             break
         if not isinstance(slot, dict):
             continue
-        try:
-            part = int(slot.get("part"))
-        except (TypeError, ValueError):
-            continue
-        if part < 1:
-            continue
         pid = str(slot.get("profileId") or "")
+        if statuses is not None and str(slot.get("status") or "idle") not in statuses:
+            continue
+        if require_part:
+            try:
+                part = int(slot.get("part"))
+            except (TypeError, ValueError):
+                continue
+            if part < 1:
+                continue
         profile = profiles.get(pid)
         chrome = str((profile or {}).get("chromeProfile") or "").strip()
         if not profile:
@@ -427,10 +430,15 @@ class Handler(SimpleHTTPRequestHandler):
         group_id = str(data.get("id", "")).strip()
         if not group_id:
             return self._send(400, {"error": "missing group id"})
+        mode = str(data.get("mode", "working")).strip().lower()
+        if mode not in ("working", "all"):
+            mode = "working"
 
         try:
             state = load_board_state()
-            targets, skipped = group_launch_plan(state, group_id)
+            statuses = ("working",) if mode == "working" else None
+            targets, skipped = group_launch_plan(
+                state, group_id, statuses=statuses, require_part=(mode == "working"))
             if targets:
                 launch_chrome_profiles(targets)
         except Exception as exc:
@@ -439,6 +447,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self._send(200, {
             "ok": True,
             "id": group_id,
+            "mode": mode,
             "launched": targets,
             "skipped": skipped,
             "count": len(targets),

@@ -319,6 +319,10 @@ html.lan-mode #lan-warning { display: block !important; }
 .launch-btn { color: var(--accent); }
 .launch-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--paper-2); }
 .launch-btn:disabled { opacity: .45; cursor: default; }
+.launch-tools { display: inline-flex; gap: 2px; }
+.launch-all-btn { color: var(--ink-soft); }
+.launch-all-btn:hover { color: var(--ink); border-color: var(--ink-soft); background: var(--paper-2); }
+.launch-all-btn:disabled { opacity: .45; cursor: default; }
 
 .row-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
@@ -377,6 +381,7 @@ html.lan-mode #lan-warning { display: block !important; }
   font-family: var(--font-mono); font-size: 8.5px; font-weight: 700; letter-spacing: .04em;
 }
 .part-chip.is-none { background: transparent; color: var(--rule-strong); border: 0; }
+.done-tick { flex: none; display: inline-flex; align-items: center; line-height: 0; }
 .slot-more {
   flex: none; border: 0; background: transparent; color: var(--muted); padding: 2px 3px; line-height: 0;
   opacity: 0; transition: opacity .14s ease, color .14s ease;
@@ -489,11 +494,13 @@ html.lan-mode #lan-warning { display: block !important; }
   border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
 }
 .qp-wheel {
-  position: relative; z-index: 1;
+  position: relative; z-index: 1; cursor: grab;
   height: 170px; overflow-y: auto; scroll-snap-type: y mandatory;
   scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior: contain;
+  touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-overflow-scrolling: touch;
 }
+.qp-wheel.is-dragging { cursor: grabbing; }
 .qp-wheel::-webkit-scrollbar { display: none; }
 .qp-spacer { height: 68px; }
 .qp-item {
@@ -504,6 +511,7 @@ html.lan-mode #lan-warning { display: block !important; }
   transition: color .16s ease, transform .16s ease, opacity .16s ease;
 }
 .qp-item.is-selected { color: var(--ink); font-weight: 700; opacity: 1; transform: scale(1.08); }
+.qp-item.qp-gap { opacity: 0; pointer-events: none; scroll-snap-align: none; }
 .qp-band {
   position: absolute; z-index: 0; left: 0; right: 0; top: 68px; height: 34px;
   background: var(--hover-surface); border-top: 1px solid var(--rule);
