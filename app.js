@@ -241,6 +241,31 @@
     }
   }
 
+  function qpEnableNotches(root, wheel, steps) {
+    var lastStep = 0;
+    wheel.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      var now = Date.now();
+      if (now - lastStep < 110) return;
+      lastStep = now;
+      var items = wheel.querySelectorAll('.qp-item');
+      var idx = qpNearestValueIndex(wheel);
+      var dir = ev.deltaY > 0 ? 1 : -1;
+      var moved = 0;
+      while (moved < steps) {
+        idx += dir;
+        if (idx < 0 || idx >= items.length) return;
+        if (!items[idx].classList.contains('qp-gap')) moved++;
+      }
+      var cycle = Number(wheel.getAttribute('data-cycle-length') || 0);
+      if (cycle) {
+        while (idx < cycle) idx += cycle * 2;
+        while (idx >= items.length - cycle) idx -= cycle * 2;
+      }
+      qpScrollTo(wheel, idx, true);
+    }, { passive: false });
+  }
+
   function qpMarkSelected(root) {
     root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
       var idx = qpNearestValueIndex(wheel);
@@ -327,11 +352,8 @@
       qpEnableDrag(root, wheel);
     });
 
-    var hourWheel = root.querySelector('[data-wheel="hour"]');
-    hourWheel.addEventListener('wheel', function (ev) {
-      ev.preventDefault();
-      hourWheel.scrollTop += ev.deltaY * 0.9;
-    }, { passive: false });
+    qpEnableNotches(root, root.querySelector('[data-wheel="hour"]'), 2);
+    qpEnableNotches(root, root.querySelector('[data-wheel="minute"]'), 2);
 
     root.addEventListener('click', function (ev) {
       if (quotaPicker && quotaPicker.dragBlocked) return;
