@@ -462,8 +462,8 @@
       qpEnableDrag(root, wheel);
     });
 
-    qpEnableNotches(root, root.querySelector('[data-wheel="hour"]'), 2);
-    qpEnableNotches(root, root.querySelector('[data-wheel="minute"]'), 2);
+    qpEnableNotches(root, root.querySelector('[data-wheel="hour"]'), 1);
+    qpEnableNotches(root, root.querySelector('[data-wheel="minute"]'), 1);
 
     root.addEventListener('click', function (ev) {
       if (quotaPicker && quotaPicker.dragBlocked) return;

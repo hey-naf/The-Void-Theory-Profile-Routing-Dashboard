@@ -203,8 +203,9 @@ Each group has a compact quota chip immediately left of **Idle / Working**.
   AM/PM columns. Rows are painted from scroll position on `requestAnimationFrame`
   with a curved 3D drum transform, and the selected time is shown in a large
   readout below the wheels.
-  One mouse wheel notch moves two visible values in the hour and minute
-  columns. Wheels also support drag gestures. The hour and minute columns are
+  One mouse wheel notch moves exactly one visible value in the hour and minute
+  columns, skipping the blank wrap row. Wheels also support drag gestures.
+  The hour and minute columns are
   circular, repeating `01–12` and `00, 10, 20, 30, 40, 50` with one blank line
   at each wrap point (`12 / 01` and `50 / 00`) so selection wraps smoothly.
   Only a time is entered; the app stores the next occurrence internally.
