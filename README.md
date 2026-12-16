@@ -200,7 +200,9 @@ The board fetches `/api/stories` on load and offers suggestions inside each
 Each group has a compact quota chip immediately left of **Idle / Working**.
 
 - Click the chip to open a custom iOS-style wheel picker with Hour, Minute and
-  AM/PM columns. It scroll-snaps smoothly and has a highlighted centre band.
+  AM/PM columns. Rows are painted from scroll position on `requestAnimationFrame`
+  with a curved 3D drum transform, and the selected time is shown in a large
+  readout below the wheels.
   One mouse wheel notch moves two visible values in the hour and minute
   columns. Wheels also support drag gestures. The hour and minute columns are
   circular, repeating `01–12` and `00, 10, 20, 30, 40, 50` with one blank line

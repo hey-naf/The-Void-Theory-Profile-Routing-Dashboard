@@ -135,7 +135,12 @@
     });
   }
 
-  var QP_ITEM_H = 34;
+  var QP_ROW = 40;
+  var QP_ITEM_H = QP_ROW;
+  var QP_HEIGHT = 220;
+  var QP_PAD = (QP_HEIGHT - QP_ROW) / 2;
+  var QP_STEP = 18;
+  var QP_RADIUS = QP_ROW / ((QP_STEP * Math.PI) / 180);
   var QP_CYCLES = 5;
 
   function qpItemsHTML(values, cycles, gapValue) {
@@ -152,14 +157,98 @@
     return html + '<div class="qp-spacer"></div>';
   }
 
+  function qpWheelState(wheel) {
+    if (!wheel._qp) wheel._qp = { lo: 0, hi: -1, frame: 0, glide: 0 };
+    return wheel._qp;
+  }
+
+  function qpWrapIndex(wheel, idx) {
+    var items = wheel ? wheel.querySelectorAll('.qp-item') : [];
+    var count = items.length;
+    if (!count) return 0;
+    idx = Math.max(0, Math.min(count - 1, idx));
+    var cycle = Number(wheel.getAttribute('data-cycle-length') || 0);
+    if (cycle) {
+      while (idx < cycle) idx += cycle * 2;
+      while (idx >= count - cycle) idx -= cycle * 2;
+    }
+    return Math.max(0, Math.min(count - 1, idx));
+  }
+
+  function qpInterrupt(wheel) {
+    var st = qpWheelState(wheel);
+    if (st.glide) cancelAnimationFrame(st.glide);
+    st.glide = 0;
+    wheel.style.scrollSnapType = '';
+  }
+
+  function qpPaintWheel(root, wheel) {
+    var st = qpWheelState(wheel);
+    var items = wheel.querySelectorAll('.qp-item');
+    var pos = wheel.scrollTop / QP_ROW;
+    var lo = Math.max(0, Math.floor(pos) - 6);
+    var hi = Math.min(items.length - 1, Math.ceil(pos) + 6);
+    for (var i = Math.min(st.lo, lo); i <= Math.max(st.hi, hi); i++) {
+      if (i < 0 || i >= items.length) continue;
+      var item = items[i];
+      var style = item.style;
+      var offset = i - pos;
+      var angle = offset * QP_STEP;
+      if (item.classList.contains('qp-gap') || Math.abs(angle) >= 90) {
+        style.opacity = '0';
+        style.transform = '';
+        continue;
+      }
+      var rad = angle * Math.PI / 180;
+      var dy = QP_RADIUS * Math.sin(rad) - offset * QP_ROW;
+      var dz = QP_RADIUS * (Math.cos(rad) - 1);
+      style.transform = 'translate3d(0,' + dy + 'px,' + dz + 'px) rotateX(' + (-angle) + 'deg)';
+      style.opacity = String(Math.max(1 - Math.abs(offset) * 0.2, 0));
+    }
+    st.lo = lo;
+    st.hi = hi;
+    if (root) qpMarkSelected(root);
+  }
+
+  function qpGlideTo(root, wheel, idx) {
+    if (!wheel) return;
+    qpInterrupt(wheel);
+    var target = qpWrapIndex(wheel, idx) * QP_ROW;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      wheel.scrollTop = target;
+      qpPaintWheel(root, wheel);
+      return;
+    }
+    var st = qpWheelState(wheel);
+    var start = wheel.scrollTop;
+    var started = performance.now();
+    var duration = 320;
+    wheel.style.scrollSnapType = 'none';
+    function frame(now) {
+      var p = Math.min(1, (now - started) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      wheel.scrollTop = start + (target - start) * eased;
+      qpPaintWheel(root, wheel);
+      if (p < 1) {
+        st.glide = requestAnimationFrame(frame);
+      } else {
+        st.glide = 0;
+        wheel.style.scrollSnapType = '';
+      }
+    }
+    st.glide = requestAnimationFrame(frame);
+  }
+
   function qpWrapWheel(wheel) {
     if (!wheel || wheel.classList.contains('is-dragging')) return;
     var cycle = Number(wheel.getAttribute('data-cycle-length') || 0);
     if (!cycle) return;
-    var count = wheel.querySelectorAll('.qp-item').length;
-    var idx = qpSelectedIndex(wheel);
-    if (idx < cycle) qpScrollTo(wheel, idx + cycle * 2, false);
-    else if (idx >= count - cycle) qpScrollTo(wheel, idx - cycle * 2, false);
+    var idx = qpWrapIndex(wheel, qpSelectedIndex(wheel));
+    if (idx !== qpSelectedIndex(wheel)) {
+      qpScrollTo(wheel, idx, false);
+      qpPaintWheel(wheel.closest('.quota-picker'), wheel);
+    }
   }
 
   function qpEnableDrag(root, wheel) {
@@ -167,16 +256,17 @@
     var moved = false;
     var startY = 0;
     var startScroll = 0;
-    var oldBehavior = '';
+    var samples = [];
 
+    wheel.addEventListener('wheel', function () { qpInterrupt(wheel); }, { passive: true });
     wheel.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      qpInterrupt(wheel);
       dragging = true;
       moved = false;
       startY = ev.clientY;
       startScroll = wheel.scrollTop;
-      oldBehavior = wheel.style.scrollBehavior;
-      wheel.style.scrollBehavior = 'auto';
+      samples = [{ y: ev.clientY, t: ev.timeStamp }];
       wheel.classList.add('is-dragging');
       try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* unsupported */ }
     });
@@ -184,23 +274,32 @@
     wheel.addEventListener('pointermove', function (ev) {
       if (!dragging) return;
       var dy = ev.clientY - startY;
-      if (Math.abs(dy) > 3) {
-        moved = true;
-        ev.preventDefault();
-        wheel.scrollTop = startScroll - dy;
-      }
+      if (!moved && Math.abs(dy) < 4) return;
+      moved = true;
+      ev.preventDefault();
+      wheel.style.scrollSnapType = 'none';
+      wheel.scrollTop = startScroll - dy;
+      samples.push({ y: ev.clientY, t: ev.timeStamp });
+      while (samples.length > 2 && ev.timeStamp - samples[0].t > 100) samples.shift();
+      qpPaintWheel(root, wheel);
     });
 
     function endDrag(ev) {
       if (!dragging) return;
       dragging = false;
       wheel.classList.remove('is-dragging');
-      wheel.style.scrollBehavior = oldBehavior;
       try { wheel.releasePointerCapture(ev.pointerId); } catch (e) { /* unsupported */ }
-      qpWrapWheel(wheel);
-      qpScrollTo(wheel, qpNearestValueIndex(wheel), true);
-      qpMarkSelected(root);
-      if (moved && quotaPicker) {
+      if (!moved) return;
+      var first = samples[0];
+      var last = samples[samples.length - 1];
+      var dt = (last.t - first.t) / 1000;
+      var velocity = dt > 0 ? -(last.y - first.y) / dt : 0;
+      var projected = wheel.scrollTop + ((velocity / 1000) * 0.995) / (1 - 0.995);
+      var currentRows = Math.round(wheel.scrollTop / QP_ROW);
+      var targetRows = Math.round(projected / QP_ROW);
+      var delta = Math.max(-6, Math.min(6, targetRows - currentRows));
+      qpGlideTo(root, wheel, currentRows + delta);
+      if (quotaPicker) {
         quotaPicker.dragBlocked = true;
         setTimeout(function () { if (quotaPicker) quotaPicker.dragBlocked = false; }, 80);
       }
@@ -257,12 +356,7 @@
         if (idx < 0 || idx >= items.length) return;
         if (!items[idx].classList.contains('qp-gap')) moved++;
       }
-      var cycle = Number(wheel.getAttribute('data-cycle-length') || 0);
-      if (cycle) {
-        while (idx < cycle) idx += cycle * 2;
-        while (idx >= items.length - cycle) idx -= cycle * 2;
-      }
-      qpScrollTo(wheel, idx, true);
+      qpGlideTo(root, wheel, qpWrapIndex(wheel, idx));
     }, { passive: false });
   }
 
@@ -273,6 +367,11 @@
         item.classList.toggle('is-selected', i === idx);
       });
     });
+    var out = root.querySelector('.qp-output');
+    if (out) {
+      var parts = clock12(qpClockFrom(root)).split(' ');
+      out.innerHTML = esc(parts[0]) + ' <span>' + esc(parts[1] || '') + '</span>';
+    }
   }
 
   function qpSelectedValue(wheel) {
@@ -292,7 +391,10 @@
   function closeQuotaPicker() {
     if (!quotaPicker) return;
     if (quotaPicker.timer) clearTimeout(quotaPicker.timer);
-    if (quotaPicker.root && quotaPicker.root.parentNode) quotaPicker.root.parentNode.removeChild(quotaPicker.root);
+    if (quotaPicker.root) {
+      quotaPicker.root.querySelectorAll('.qp-wheel').forEach(function (wheel) { qpInterrupt(wheel); });
+      if (quotaPicker.root.parentNode) quotaPicker.root.parentNode.removeChild(quotaPicker.root);
+    }
     quotaPicker = null;
   }
 
@@ -323,6 +425,7 @@
         '<div class="qp-wheel" data-wheel="ampm">' + qpItemsHTML(['AM', 'PM'], 1) + '</div>' +
         '<div class="qp-band" aria-hidden="true"></div>' +
       '</div>' +
+      '<output class="qp-output" aria-live="polite"></output>' +
       '<div class="qp-actions">' +
         '<button type="button" data-qp="clear">Clear</button>' +
         '<button type="button" data-qp="cancel">Cancel</button>' +
@@ -341,14 +444,21 @@
 
     root.querySelectorAll('.qp-wheel').forEach(function (wheel) {
       wheel.addEventListener('scroll', function () {
-        if (!quotaPicker || wheel.classList.contains('is-dragging')) return;
+        if (!quotaPicker) return;
+        var st = qpWheelState(wheel);
+        if (!st.frame) {
+          st.frame = requestAnimationFrame(function () {
+            st.frame = 0;
+            qpPaintWheel(root, wheel);
+          });
+        }
         if (quotaPicker.timer) clearTimeout(quotaPicker.timer);
         quotaPicker.timer = setTimeout(function () {
           if (!quotaPicker) return;
           qpWrapWheel(wheel);
-          qpMarkSelected(root);
-        }, 70);
-      });
+          qpPaintWheel(root, wheel);
+        }, 80);
+      }, { passive: true });
       qpEnableDrag(root, wheel);
     });
 
@@ -361,7 +471,7 @@
       if (item) {
         var wheel = item.parentElement;
         var items = Array.prototype.slice.call(wheel.querySelectorAll('.qp-item'));
-        qpScrollTo(wheel, items.indexOf(item), true);
+        qpGlideTo(root, wheel, items.indexOf(item));
         return;
       }
       var action = ev.target.closest && ev.target.closest('[data-qp]');
@@ -387,6 +497,7 @@
       qpScrollTo(root.querySelector('[data-wheel="hour"]'), hourIdx, false);
       qpScrollTo(root.querySelector('[data-wheel="minute"]'), minuteIdx, false);
       qpScrollTo(root.querySelector('[data-wheel="ampm"]'), ampmIdx, false);
+      root.querySelectorAll('.qp-wheel').forEach(function (wheel) { qpPaintWheel(root, wheel); });
       qpMarkSelected(root);
     });
   }
