@@ -177,6 +177,10 @@ pages read the same data. The browser copy is a fallback, not the primary store.
   grid-and-arrow opens every assigned profile regardless of status or part.
   Neither passes a URL, so Chrome uses each profile’s own startup behaviour.
 - Slots marked `done` show a green circular SVG tick beside the part chip.
+- The **X** button left of the part stepper clears the video title. It clears
+  immediately when the group is idle, but asks for confirmation when the group
+  is working. After clearing, an **Undo / Dismiss** popup stays for five
+  seconds.
 - **Theme** toggles `html.dark` and stores `profile-board-theme`.
 
 ### Video title suggestions

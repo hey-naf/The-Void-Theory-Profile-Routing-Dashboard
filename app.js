@@ -37,6 +37,7 @@
   var suggestInput = null;
   var suggestMatches = [];
   var quotaPicker = null;
+  var titleUndo = null;
   var suggestIndex = -1;
   var suggestBlurTimer = null;
   try { animOn = localStorage.getItem('profile-board-anim') !== 'off'; } catch (e) { /* blocked */ }
@@ -529,6 +530,7 @@
     users: svg('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.8M17 14c2.4.8 4 2.9 4 5.5"/>'),
     list: svg('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>'),
     check: svg('<path d="M4 12l5 5L20 6"/>'),
+    clearTitle: svg('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
     note: svg('<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
     layer: svg('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
     launch: svg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h4"/>'),
@@ -1116,6 +1118,48 @@
     if (modalResolve) modalResolve(false);
   }
 
+  function hideTitleUndo() {
+    if (!titleUndo) return;
+    clearTimeout(titleUndo.timer);
+    if (titleUndo.root.parentNode) titleUndo.root.parentNode.removeChild(titleUndo.root);
+    titleUndo = null;
+  }
+
+  function showTitleUndo(previous, rowId) {
+    hideTitleUndo();
+    var root = document.createElement('div');
+    root.className = 'undo-popup';
+    root.setAttribute('role', 'status');
+    root.innerHTML =
+      '<span>Video title cleared</span>' +
+      '<button type="button" data-title-undo="1">Undo</button>' +
+      '<button type="button" data-title-undo="0">Dismiss</button>';
+    document.body.appendChild(root);
+    root.querySelector('[data-title-undo="1"]').addEventListener('click', function () {
+      var target = findRow(rowId);
+      if (target) {
+        target.title = previous;
+        scheduleSave();
+        log('system', 'Restored video title for ' + rowName(target) + '.');
+      }
+      hideTitleUndo();
+      render();
+    });
+    root.querySelector('[data-title-undo="0"]').addEventListener('click', hideTitleUndo);
+    titleUndo = { root: root, timer: setTimeout(hideTitleUndo, 5000) };
+  }
+
+  function applyClearTitle(rowId, previous) {
+    var target = findRow(rowId);
+    if (!target) return;
+    pushUndo();
+    target.title = '';
+    scheduleSave();
+    log('system', 'Cleared video title for ' + rowName(target) + '.');
+    render();
+    showTitleUndo(previous, rowId);
+  }
+
   /* ---------------- rendering ---------------- */
 
   function renderSaveChip() {
@@ -1372,6 +1416,9 @@
           '<input class="ghost-input row-title" data-field="title" data-row="' + rid + '" data-orig="' + esc(row.title) + '" ' +
             'value="' + esc(row.title) + '" maxlength="160" placeholder="Video title" aria-label="Video title"' +
             ' autocomplete="off" aria-autocomplete="list" aria-expanded="false">' +
+          '<button class="icon-btn clear-title-btn" data-action="clear-title" data-row="' + rid +
+            '" title="Clear video title" aria-label="Clear video title"' + (row.title ? '' : ' disabled') + '>' +
+            I.clearTitle + '</button>' +
           '<div class="stepper" title="Parts in this video">' +
             '<button data-action="part-delta" data-delta="-1" aria-label="Fewer parts"' + (row.partCount <= 1 ? ' disabled' : '') + '>' + I.minus + '</button>' +
             '<span>' + row.partCount + 'P</span>' +
@@ -1822,6 +1869,18 @@
         render();
         scheduleSave();
         break;
+
+      case 'clear-title': {
+        if (!c.row || !c.row.title) break;
+        var clearRowId = c.row.id;
+        var previousTitle = c.row.title;
+        if (isWorkingRow(c.row)) {
+          var confirmed = await askConfirm('Clear video title?', 'This group is working. Clear the video title?');
+          if (!confirmed) break;
+        }
+        applyClearTitle(clearRowId, previousTitle);
+        break;
+      }
 
       case 'part-delta': {
         if (!c.row) break;
