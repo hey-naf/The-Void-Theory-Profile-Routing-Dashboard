@@ -265,12 +265,12 @@ each box is filled only when that stage has a positive signal. Blank means no
 evidence was found for that stage. Hover any box for a tooltip naming the stage
 and explaining why it is filled or blank; blank boxes with later evidence say
 that the step may have been skipped or done outside the tracked signals. Draft
-thumbnails fill box 10; finalized root thumbnails fill box 11. Neither moves Auto
-past earlier gaps; Auto stays at the last contiguous confirmed stage, with a
-floor of 07 when the matching home group is Working. Stage 07 is filled from the
-home-page Working state or inferred from rendered/exported output. Stage 12 is
-manual only. Manual overrides keep the older fill-through behaviour up to the
-chosen stage.
+thumbnails fill box 10; finalized root thumbnails fill box 11. The Auto badge
+follows the detected stage, while the meter stays an evidence map so earlier
+gaps remain visible. Auto has a floor of 07 when the matching home group is
+Working. Stage 07 is filled from the home-page Working state or inferred from
+rendered/exported output. Stage 12 is manual only. Manual overrides keep the
+fill-through behaviour up to the chosen stage.
 
 ### Board-driven stage 07
 
@@ -602,10 +602,9 @@ Export a JSON backup from the board or Dashboard. The board also keeps
   `0.0.0.0`.
 - `file://` mode loses Lottie animations, the story API, and Dashboard scanning.
 - A root-level image is stage 11 Thumbnails Finalized, not Uploaded. Images in
-  `thumbnails/` are stage 10 Draft thumbnails. The Dashboard fills those boxes
-  but only displays the thumbnail stage when earlier evidence is contiguous;
-  otherwise it shows the last confirmed stage. Stage 12 always needs a manual
-  choice.
+  a folder whose name ends with `thumbnails` (including `17. Thumbnails`) are
+  stage 10 Draft thumbnails. The Dashboard fills those boxes and the Auto badge
+  follows the detected stage. Stage 12 always needs a manual choice.
 - A non-part video only auto-marks stage 09 when at least 80% of the story title
   appears in its filename. Shorts or alternate cuts without the title do not count.
 - A single part/chunk MP4 auto-marks stage 08, even if more parts are expected.

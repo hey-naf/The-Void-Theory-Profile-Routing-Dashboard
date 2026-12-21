@@ -121,7 +121,7 @@ def detect_stage(files, title=""):
         if ext in IMAGE_EXTS:
             if len(rel.parts) == 1:
                 counts["finalThumbnails"] += 1
-            elif any(part.lower() == "thumbnails" for part in rel.parts[:-1]):
+            elif any(re.search(r"(?:^|[\s._-])thumbnails?$", part.lower()) for part in rel.parts[:-1]):
                 counts["draftThumbnails"] += 1
             continue
 
