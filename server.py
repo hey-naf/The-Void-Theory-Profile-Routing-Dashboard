@@ -6,6 +6,8 @@ in this folder. Uses only the Python standard library.
 Close the console window (or press Ctrl+C) to stop it.
 """
 
+import datetime
+import ipaddress
 import json
 import os
 import re
@@ -30,6 +32,9 @@ CHROME_EXE = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 LAUNCH_LIMIT = 6
 CHROME_PROFILE_RE = re.compile(r"^(?:Default|Profile \d+)$", re.I)
 OVERRIDE_LOCK = threading.Lock()
+LOG_DIR = ROOT / "logs"
+LAUNCH_LOG = LOG_DIR / "launches.jsonl"
+LAUNCH_LOG_LOCK = threading.Lock()
 
 STAGE_NAMES = [
     "Brainstorm Title", "Script Written", "Audited Script", "Script Chunks",
@@ -63,6 +68,32 @@ def save_overrides(data):
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     os.replace(OVERRIDES_TMP, OVERRIDES_FILE)
+
+
+def local_ipv4s():
+    found = set()
+    try:
+        host = socket.gethostname()
+        for info in socket.getaddrinfo(host, None, socket.AF_INET):
+            ip = info[4][0]
+            address = ipaddress.ip_address(ip)
+            if address.is_private and not address.is_loopback:
+                found.add(ip)
+    except Exception:
+        pass
+    return sorted(found)
+
+
+def write_launch_log(entry):
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + "\n"
+        with LAUNCH_LOG_LOCK:
+            with LAUNCH_LOG.open("a", encoding="utf-8") as handle:
+                handle.write(line)
+    except Exception:
+        # Logging must never block or break a launch.
+        pass
 
 
 def story_files(folder):
@@ -433,6 +464,11 @@ class Handler(SimpleHTTPRequestHandler):
         mode = str(data.get("mode", "working")).strip().lower()
         if mode not in ("working", "all"):
             mode = "working"
+
+        write_launch_log({
+            "time": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "ips": local_ipv4s(),
+        })
 
         try:
             state = load_board_state()

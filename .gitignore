@@ -11,3 +11,4 @@ story-overrides.json.bak-*
 
 # Local runtime logs
 *.log
+logs/

@@ -91,6 +91,7 @@ pages display a warning banner when loaded from a non-localhost hostname.
 | `dashboard-state.json` | Live board state. Written by the server. Do not hand-edit while running. |
 | `dashboard-state.backup.json` | Older manual backup; not automatically restored. |
 | `story-overrides.json` | Manual story-stage overrides, keyed by story number. |
+| `logs/launches.jsonl` | Append-only launch time + LAN IP log (ignored by Git). |
 | `lotties/manifest.json` | Lists available idle/working Lottie files. |
 | `lotties/idle/*.json` | Looping animations used by idle groups. |
 | `lotties/working/*.json` | Looping animations used by working groups. |
@@ -513,7 +514,7 @@ project folder. It is intentionally small and dependency-free.
 | `POST` | `/api/state` | Validate and atomically replace board state. |
 | `GET` | `/api/stories` | Scan story folders and return stages/overrides. |
 | `POST` | `/api/story-stage` | Set `{ id, stage }`; `stage: null` clears override. |
-| `POST` | `/api/launch-group` | Launch Chrome profiles assigned a part for `{ id }`; loopback only. |
+| `POST` | `/api/launch-group` | Launch profiles for `{ id, mode }` where mode is `working` or `all`; loopback only. |
 
 ### Behaviour
 
@@ -521,9 +522,11 @@ project folder. It is intentionally small and dependency-free.
 - POST bodies are capped at 5 MB.
 - State saves require `profiles`, `rows`, and `logs` arrays.
 - Story overrides are written atomically to `story-overrides.json`.
-- `/api/launch-group` accepts requests only from loopback, launches only slots
-  with an assigned part number, validates Chrome profile directory names,
-  launches with no URL, and skips unmapped profiles.
+- `/api/launch-group` accepts requests only from loopback. `working` launches
+  only slots with a part number marked `working`; `all` launches every assigned
+  profile. Chrome profile directory names are validated and launched with no
+  URL. Every request appends one JSON line to `logs/launches.jsonl` with only
+  the local launch time and this PC's private IPv4 addresses.
 - `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` are sent.
 - The server binds `0.0.0.0` and prints Local + LAN URLs.
 - The LAN interface has no authentication. Use only on trusted networks.
